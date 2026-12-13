@@ -10,6 +10,8 @@ Rules (all documented in the brief's assumptions):
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from app.schemas.analysis import SalaryStats
 from app.schemas.posting import RawPosting
 
@@ -50,7 +52,7 @@ def _annualise(value: float, currency: str) -> tuple[float | None, bool]:
     return None, False
 
 
-def compute_salary_stats(postings: list[RawPosting], currency: str) -> SalaryStats:
+def compute_salary_stats(postings: Sequence[RawPosting], currency: str) -> SalaryStats:
     stats = SalaryStats(currency=currency, period="year", n_postings=len(postings))
     annual: list[float] = []
     for p in postings:

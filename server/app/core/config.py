@@ -58,8 +58,8 @@ class Settings(BaseSettings):
     max_plan_rounds: int = 3  # plan drafts before a rejected plan is accepted anyway
     min_relevant_postings: int = 25
     default_target_postings: int = 100
-    batch_threshold: int = 200  # split into batches only above this many postings
-    batch_size: int = 50
+    batch_size: int = 50  # postings per parallel analysis batch (spec requires batching >200)
+    description_chars: int = 700  # job description characters sent to the model per posting
     auto_approve_plan: bool = False
 
     # API

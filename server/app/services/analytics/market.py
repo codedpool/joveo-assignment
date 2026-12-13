@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import datetime
 
 from app.schemas.analysis import MarketStats
@@ -12,8 +13,8 @@ from app.services.analytics.skills import count_skills
 
 
 def build_market_stats(
-    postings: list[RawPosting],
-    extractions: list[PostingExtraction],
+    postings: Sequence[RawPosting],
+    extractions: Sequence[PostingExtraction],
     currency: str,
     market_total: int | None = None,
     n_fetched: int = 0,

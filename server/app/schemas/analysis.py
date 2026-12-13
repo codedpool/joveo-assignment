@@ -74,3 +74,9 @@ class MarketStats(BaseModel):
     n_fetched: int = 0
     n_duplicates_removed: int = 0
     n_irrelevant_removed: int = 0
+
+
+class BatchExtraction(BaseModel):
+    """What the model returns for one batch: one extraction per posting."""
+
+    extractions: list[PostingExtraction]

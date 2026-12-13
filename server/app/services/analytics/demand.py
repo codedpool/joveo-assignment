@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import statistics
 from collections import Counter
+from collections.abc import Sequence
 from datetime import UTC, datetime
 
 from app.schemas.analysis import DemandStats, EmployerCount
@@ -23,7 +24,7 @@ def normalise_employer(name: str) -> str:
 
 
 def compute_demand(
-    postings: list[RawPosting],
+    postings: Sequence[RawPosting],
     market_total: int | None = None,
     now: datetime | None = None,
     top_n: int = 5,

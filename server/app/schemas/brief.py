@@ -60,6 +60,8 @@ class Recommendations(BaseModel):
 class Outlook(BaseModel):
     label: OutlookLabel
     reason: str
+    confidence: Confidence = "Low"
+    signals: dict[str, str] = Field(default_factory=dict, description="The measured inputs")
 
 
 class RunNotes(BaseModel):
