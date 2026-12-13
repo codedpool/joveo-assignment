@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
+from langgraph.store.base import BaseStore
 from langgraph.store.memory import InMemoryStore
 
 from app.core.config import Settings, get_settings
@@ -21,9 +23,10 @@ from app.tools.jobs_tool import make_search_tool
 @dataclass
 class Runtime:
     settings: Settings
-    graph: object  # compiled LangGraph
+    graph: Any  # compiled LangGraph
     spend: SpendTracker
     budget: CallBudget
+    store: BaseStore
 
 
 def build_runtime(settings: Settings | None = None) -> Runtime:
@@ -54,4 +57,5 @@ def build_runtime(settings: Settings | None = None) -> Runtime:
         graph=build_graph(deps, checkpointer=make_checkpointer()),
         spend=spend,
         budget=budget,
+        store=deps.store,
     )

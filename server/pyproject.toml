@@ -24,3 +24,6 @@ strict = false
 ignore_missing_imports = true
 warn_unused_ignores = true
 plugins = ["pydantic.mypy"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends"]
