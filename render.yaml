@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: talent-scout-api
+    runtime: python
+    rootDir: server
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ADZUNA_APP_ID
+        sync: false
+      - key: ADZUNA_APP_KEY
+        sync: false
+      - key: DEMO_PASSCODE
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: ADZUNA_CALLS_ALREADY_USED
+        sync: false
+      - key: JOBS_MODE
+        value: live
+      - key: MODEL_FAST
+        value: gpt-6-luna
+      - key: MODEL_STRONG
+        value: gpt-6.2-sol
+      - key: MODEL_FALLBACK
+        value: gpt-6.1-terra
+      - key: LLM_HARD_CAP_USD
+        value: "1.60"
+      - key: ADZUNA_HARD_CAP
+        value: "25"
+      - key: MAX_CALLS_PER_RUN
+        value: "4"
