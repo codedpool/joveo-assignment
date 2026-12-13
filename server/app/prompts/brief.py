@@ -22,7 +22,8 @@ Produce:
 disclosure, skills) naming the statistic it rests on, and one specific sentence. Include a salary \
 insight only if compensation figures exist. If few postings disclose pay, say that limits how far \
 the pay figures can be trusted.
-- suggested_title: a real, searchable job title, preferably one of most_common_titles.
+- suggested_title: a real, searchable job title, preferably one of most_common_titles. Match the \
+seniority the user asked for; if they gave none, use the plain title without a seniority prefix.
 - top_skills_to_lead_with: 3 to 6 skills taken only from the top_skills list, most requested \
 first.
 - outlook_reason: ONE plain sentence explaining the given hiring_outlook label by naming its two \

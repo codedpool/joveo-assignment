@@ -7,6 +7,7 @@ from app.graph.deps import Deps
 from app.graph.state import AgentState
 from app.prompts.brief import build_messages
 from app.render.markdown import render_markdown
+from app.schemas.analysis import MarketStats
 from app.schemas.brief import DraftBrief, MarketBrief, RunNotes
 from app.services.analytics.facts import build_facts, top_titles, unverified_numbers
 from app.services.analytics.outlook import compute_outlook
@@ -16,6 +17,15 @@ from app.services.structured import StructuredOutputError, ainvoke_structured
 
 def _draft_text(draft: DraftBrief) -> str:
     return " ".join([draft.summary, *(i.text for i in draft.insights), draft.outlook_reason])
+
+
+def _skill_caveat(stats: MarketStats) -> list[str]:
+    if stats.skills.n_postings_analysed == 0:
+        return []
+    return [
+        "Skills are read from the short description snippets (about 500 characters) the jobs "
+        "API returns, so skill counts are a lower bound."
+    ]
 
 
 def make_write_brief(deps: Deps):
@@ -87,7 +97,11 @@ def make_write_brief(deps: Deps):
             postings_analysed=stats.n_relevant,
             duplicates_removed=stats.n_duplicates_removed,
             broaden_retries_used=state.get("retries", 0),
-            assumptions=[*state.get("assumptions", []), *stats.salary.assumptions],
+            assumptions=[
+                *state.get("assumptions", []),
+                *stats.salary.assumptions,
+                *_skill_caveat(stats),
+            ],
             warnings=[*state.get("warnings", []), *warnings],
             models_used=list(dict.fromkeys(models)),
         )
