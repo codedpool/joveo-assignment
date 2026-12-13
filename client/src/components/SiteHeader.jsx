@@ -1,3 +1,4 @@
+import Link from "next/link";
 import BudgetBadge from "./BudgetBadge";
 
 /** Wordmark, optional passcode field and usage counters. Reads on the hero or on the sky. */
@@ -21,6 +22,7 @@ export default function SiteHeader({ onHome, onDark, needsPasscode, passcode, se
             />
           </label>
         )}
+        <Link href="/graph" className="text-sm underline-offset-4 hover:underline">The graph</Link>
         <BudgetBadge budget={budget} />
       </div>
     </header>

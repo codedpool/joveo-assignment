@@ -82,3 +82,4 @@ export const getRun = (threadId) => getJson(`/api/runs/${threadId}`);
 export const getRecentBriefs = (userId) =>
   getJson(`/api/briefs?user_id=${encodeURIComponent(userId)}`).then((r) => r.briefs);
 export const getBrief = (id) => getJson(`/api/briefs/${id}`);
+export const getGraph = () => getJson("/api/graph");

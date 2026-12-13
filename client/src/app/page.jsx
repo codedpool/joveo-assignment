@@ -5,6 +5,7 @@ import Image from "next/image";
 import BriefView from "@/components/BriefView";
 import Closing from "@/components/Closing";
 import ErrorNotice from "@/components/ErrorNotice";
+import GraphView from "@/components/GraphView";
 import LiveRun from "@/components/LiveRun";
 import Method from "@/components/Method";
 import PlanApproval from "@/components/PlanApproval";
@@ -13,6 +14,7 @@ import QuestionsPanel from "@/components/QuestionsPanel";
 import RequestForm from "@/components/RequestForm";
 import SiteHeader from "@/components/SiteHeader";
 import Trail from "@/components/Trail";
+import { useGraph } from "@/hooks/useGraph";
 import { useHistory } from "@/hooks/useHistory";
 import { useRun } from "@/hooks/useRun";
 import { useServer } from "@/hooks/useServer";
@@ -49,6 +51,8 @@ export default function Home() {
 
   const idle = state.phase === "idle";
   const recent = useHistory(userId, idle);
+  const graph = useGraph();
+  const [showGraph, setShowGraph] = useState(false);
 
   // Keep every finished brief in this browser, then pick up a paused run after a refresh.
   const finished = state.result;
@@ -131,6 +135,26 @@ export default function Home() {
       <div className="mx-auto max-w-6xl px-5 sm:px-8 pt-6 pb-20">
         {header}
         <div className="mt-8">{notices}</div>
+        <div className="mb-3 flex justify-end">
+          <button
+            onClick={() => setShowGraph((v) => !v)}
+            aria-expanded={showGraph}
+            className="rounded-full border border-ink/20 bg-white/70 px-4 py-1.5 text-sm hover:border-trail transition-colors"
+          >
+            {showGraph ? "Hide the graph" : "Show the graph"}
+          </button>
+        </div>
+        {showGraph && (
+          <section aria-label="The agent's graph, live" className="glass fade-in mb-6 rounded-3xl p-5 sm:p-6">
+            <GraphView
+              key={state.threadId}
+              graph={graph}
+              events={state.events}
+              done={state.phase === "done"}
+              waiting={state.phase === "clarify" ? "clarify" : state.phase === "plan" ? "approve_plan" : null}
+            />
+          </section>
+        )}
         <div className="glass grid min-h-[34rem] rounded-3xl lg:grid-cols-[17rem_1fr]">
           <aside className="border-b border-ink/10 bg-white/50 p-6 max-lg:rounded-t-3xl lg:rounded-l-3xl lg:border-b-0 lg:border-r">
             <div className="lg:sticky lg:top-6">
