@@ -48,11 +48,8 @@ export default function LiveRun({ request, events, station }) {
     .map((e, i) => ({ id: i, text: e.node === "fetch_agent" && revealed[i - 1]?.node === "tools" ? null : describe(e) }))
     .filter((l) => l.text);
   const f = ledger(revealed);
-  const endRef = useRef(null);
-
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [lines.length]);
+  // Only the latest steps are listed so the panel keeps a steady height; the trail holds the history.
+  const recentLines = lines.slice(-7);
 
   return (
     <section aria-label="Run in progress">
@@ -72,20 +69,19 @@ export default function LiveRun({ request, events, station }) {
       </dl>
 
       <ol className="mt-10 space-y-3" aria-live="polite">
-        {lines.map((l, i) => (
+        {recentLines.map((l, i) => (
           <li
             key={l.id}
-            className={`fade-in flex gap-3 ${i === lines.length - 1 ? "text-ink" : "text-slate"} transition-colors duration-700`}
+            className={`fade-in flex gap-3 ${i === recentLines.length - 1 ? "text-ink" : "text-slate"} transition-colors duration-700`}
           >
             <span
-              className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${i === lines.length - 1 ? "bg-trail" : "bg-ink/25"}`}
+              className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${i === recentLines.length - 1 ? "bg-trail" : "bg-ink/25"}`}
               aria-hidden
             />
             <span>{l.text}</span>
           </li>
         ))}
       </ol>
-      <div ref={endRef} />
     </section>
   );
 }

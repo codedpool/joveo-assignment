@@ -117,6 +117,7 @@ Job API access has three layers: a disk cache keyed by request hash (always chec
 | `GET /api/briefs?user_id=` | Summaries of the user's recent finished briefs, newest first |
 | `GET /api/briefs/{id}` | One saved brief with its Markdown and statistics |
 | `GET /api/preferences/{user_id}` | Remembered preferences |
+| `GET /api/graph` | The compiled graph's real nodes and edges; the UI draws them on the `/graph` page and live during a run |
 | `GET /api/budget`, `GET /api/health` | Usage counters and server status |
 
 Errors use one envelope: `{"error": {"code": "...", "message": "..."}}`. The two POST endpoints honour `DEMO_PASSCODE` and a per-client rate limit.
