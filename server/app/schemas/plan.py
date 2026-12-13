@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 # Countries the Adzuna API serves, mapped to the currency its salaries are quoted in.
 COUNTRY_CURRENCY: dict[str, str] = {
@@ -59,9 +59,8 @@ class PlanDecision(BaseModel):
     plan: SearchPlan | None = Field(default=None, description="Required for 'edit'")
     feedback: str = Field(default="", description="Used by 'reject' to guide re-planning")
 
-    @field_validator("plan")
-    @classmethod
-    def _plan_for_edit(cls, v: SearchPlan | None, info) -> SearchPlan | None:  # noqa: ANN001
-        if info.data.get("action") == "edit" and v is None:
+    @model_validator(mode="after")
+    def _plan_for_edit(self) -> PlanDecision:
+        if self.action == "edit" and self.plan is None:
             raise ValueError("an edited decision must include the plan")
-        return v
+        return self
