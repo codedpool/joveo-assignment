@@ -42,6 +42,19 @@ async def health(runtime: Runtime = Depends(get_runtime)) -> dict[str, Any]:
     }
 
 
+@router.get("/graph")
+async def graph_structure(runtime: Runtime = Depends(get_runtime)) -> dict[str, Any]:
+    """The compiled graph's real nodes and edges, so the UI draws what the code actually runs."""
+    g = runtime.graph.get_graph()
+    return {
+        "nodes": [{"id": node_id} for node_id in g.nodes],
+        "edges": [
+            {"source": e.source, "target": e.target, "conditional": bool(e.conditional)}
+            for e in g.edges
+        ],
+    }
+
+
 @router.get("/budget")
 async def budget(runtime: Runtime = Depends(get_runtime)) -> dict[str, Any]:
     return budget_snapshot(runtime)

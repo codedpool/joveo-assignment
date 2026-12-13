@@ -191,3 +191,21 @@ async def test_finished_briefs_are_saved_listed_and_fetchable(make_client):
 
         assert (await c.get("/api/briefs/" + "0" * 32)).status_code == 404
         assert (await c.get("/api/briefs/..%2F..%2Fsecret")).status_code == 404
+
+
+async def test_graph_endpoint_describes_the_compiled_graph(make_client):
+    async with make_client(chat(), FakeJobs(make_postings(10))) as c:
+        body = (await c.get("/api/graph")).json()
+    ids = {n["id"] for n in body["nodes"]}
+    # The client lays these out by name, so a renamed or added node must be a visible change here.
+    assert ids == {
+        "__start__", "load_preferences", "intake", "assess_clarity", "clarify", "plan_search",
+        "approve_plan", "fetch_agent", "tools", "dedupe_filter", "check_enough",
+        "broaden_search", "analyze_batch", "merge_analysis", "write_brief", "save_preferences",
+        "__end__",
+    }  # fmt: skip
+    edges = {(e["source"], e["target"]): e["conditional"] for e in body["edges"]}
+    assert edges[("assess_clarity", "clarify")] is True  # request clear? decision
+    assert edges[("check_enough", "broaden_search")] is True  # enough postings? decision
+    assert edges[("check_enough", "analyze_batch")] is True  # Send fan-out
+    assert edges[("clarify", "assess_clarity")] is False
