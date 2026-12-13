@@ -19,7 +19,9 @@ to "Software Engineer").
 - skills: specific skills, tools, technologies or methods that the posting text names \
 explicitly (e.g. SQL, Python, Power BI, stakeholder management). Use each skill's common \
 canonical name (PostgreSQL, not "postgres"). Never add skills that are not in the text, and \
-skip filler such as "team player" or "good communication". At most 12.
+skip filler such as "team player" or "good communication", and skip generic domain words \
+on their own ("analytics", "reporting", "data"). Keep concrete tools, languages, platforms and \
+well-defined methods (A/B testing, ETL, data modelling). At most 12.
 - seniority: junior, mid, senior or lead, only if stated or clear from the title; else null.
 - remote: remote, hybrid or on_site only if stated; else unknown.
 - salary_period: the pay period if the description mentions pay (hour, month, year...); else \

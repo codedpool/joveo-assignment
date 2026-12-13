@@ -37,6 +37,7 @@ def make_search_tool(provider: JobsProvider, results_per_page: int = 50) -> Base
         where: str = "",
         max_days_old: int = 30,
         pages: int = 1,
+        title_only: bool = True,
     ) -> Command:
         """Search real job postings and add them to the run.
 
@@ -48,6 +49,8 @@ def make_search_tool(provider: JobsProvider, results_per_page: int = 50) -> Base
             max_days_old: Only postings newer than this many days (1-365).
             pages: How many pages of up to 50 postings to fetch (1-3). Each page costs one
                 limited API call, so ask for the fewest pages that reach the target.
+            title_only: True (default) matches the keywords in the job title only, which gives
+                far cleaner results. Use False only to widen a search that found too little.
         """
         run_id = str((config.get("configurable") or {}).get("thread_id", ""))
         collected: list[RawPosting] = []
@@ -66,6 +69,7 @@ def make_search_tool(provider: JobsProvider, results_per_page: int = 50) -> Base
                     max_days_old=max_days_old,
                     page=page,
                     results_per_page=results_per_page,
+                    title_only=title_only,
                 )
             except ValidationError as e:
                 msg = "; ".join(err["msg"] for err in e.errors())

@@ -5,6 +5,8 @@ from __future__ import annotations
 from app.schemas.brief import MarketBrief
 from app.services.analytics.facts import format_money
 
+MIN_POSTINGS_FOR_BAND = 3
+
 
 def _cell(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
@@ -41,7 +43,7 @@ def render_markdown(brief: MarketBrief) -> str:
         "",
     ]
     lines.append(f"- **Suggested job title:** {rec.suggested_title}")
-    if band.median is not None:
+    if band.median is not None and band.n_postings >= MIN_POSTINGS_FOR_BAND:
         low, med, high = (
             format_money(v, band.currency) for v in (band.low, band.median, band.high)
         )
@@ -49,8 +51,15 @@ def render_markdown(brief: MarketBrief) -> str:
             f"- **Salary band (per {band.period}):** {low} to {high}, median {med} "
             f"(confidence: {band.confidence}, based on {band.n_postings} postings with pay)"
         )
+    elif band.median is not None:
+        lines.append(
+            f"- **Salary band:** not enough disclosed pay to recommend a band; only "
+            f"{band.n_postings} posting(s) listed pay (one example: "
+            f"{format_money(band.median, band.currency)} per {band.period}, confidence: "
+            f"{band.confidence})"
+        )
     else:
-        lines.append("- **Salary band:** not enough disclosed pay in the postings to recommend one")
+        lines.append("- **Salary band:** no usable pay data in the postings, so no band is given")
     lines.append(f"- **Lead the job description with:** {', '.join(rec.top_skills)}")
 
     lines += ["", "## Run notes", ""]

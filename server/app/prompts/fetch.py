@@ -14,6 +14,8 @@ tool. You never invent postings; you only report what the tool returns.
 How to work:
 - Follow the search plan. Start with its first title variant, in the planned country and \
 location, with the planned max_days_old.
+- Leave title_only at its default (true) so only postings whose job title matches come back. \
+Use title_only=false only when told the search has to be widened.
 - Each page of results costs one scarce API call, so request only the pages you need \
 (up to 3 per call, 50 postings per page) to reach the target number of postings.
 - If the first query returns fewer postings than the target, you may try ONE other title \
@@ -41,6 +43,8 @@ def rerun_message(plan: SearchPlan, n_found: int) -> HumanMessage:
             f"Only {n_found} relevant postings so far, below the minimum. The plan has been "
             f"broadened:\n- title variants: {', '.join(plan.title_variants)}\n"
             f"- location: {plan.location or '(nationwide)'}\n- max_days_old: {plan.max_days_old}\n"
-            "Search again using the broadened plan (do not repeat identical queries), then stop."
+            "Search again using the broadened plan with title_only=false (match keywords "
+            "anywhere in the posting) so the wider net actually catches more. Do not repeat "
+            "identical queries, then stop."
         )
     )

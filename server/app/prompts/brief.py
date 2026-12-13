@@ -25,8 +25,8 @@ the pay figures can be trusted.
 - suggested_title: a real, searchable job title, preferably one of most_common_titles.
 - top_skills_to_lead_with: 3 to 6 skills taken only from the top_skills list, most requested \
 first.
-- outlook_reason: ONE sentence explaining the given hiring_outlook label from its signals. Do \
-not change the label."""
+- outlook_reason: ONE plain sentence explaining the given hiring_outlook label by naming its two \
+or three most decisive signals. Do not change the label or mention scores or thresholds."""
 
 
 def build_messages(facts: dict, hint: str = "") -> list[BaseMessage]:

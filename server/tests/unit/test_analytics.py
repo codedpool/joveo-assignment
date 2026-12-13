@@ -220,3 +220,12 @@ def test_missing_extraction_counts_as_relevant_and_irrelevant_is_removed():
     assert stats.demand.n_postings == 3 and stats.salary.n_used == 3
     assert stats.skills.top_skills[0].postings == 2
     assert stats.n_duplicates_removed == 2
+
+
+def test_generic_analytics_wording_merges_into_data_analysis():
+    ex = [
+        make_extraction(1, ["Data Analytics"]),
+        make_extraction(2, ["analytics", "Data Analysis"]),
+    ]
+    by_name = {s.skill: s.postings for s in count_skills(ex).top_skills}
+    assert by_name == {"Data Analysis": 2}

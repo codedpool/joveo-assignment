@@ -46,6 +46,7 @@ _CANONICAL: dict[str, list[str]] = {
     "Data Visualization": [
         "data visualization", "data visualisation", "data viz", "dashboards", "dashboarding",
     ],
+    "Data Analysis": ["data analysis", "data analytics", "analytics", "data analyses"],
     "Statistics": ["statistics", "statistical analysis", "statistical modeling"],
     "ETL": ["etl", "etl pipelines", "elt"],
 }  # fmt: skip

@@ -64,3 +64,10 @@ async def _arun(provider, args):
     )
     out.setdefault("raw_postings", [])
     return out
+
+
+async def test_title_only_is_on_by_default_and_can_be_turned_off():
+    jobs = FakeJobs(make_postings(3))
+    await _arun(jobs, {"what": "chef", "country": "us"})
+    await _arun(jobs, {"what": "chef", "country": "us", "title_only": False})
+    assert [c.title_only for c in jobs.calls] == [True, False]
