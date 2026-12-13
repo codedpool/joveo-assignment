@@ -40,6 +40,7 @@ class AgentState(TypedDict, total=False):
     postings: list[Posting]  # deduplicated candidates
     n_duplicates_removed: int
     retries: int  # broaden attempts used (max 2)
+    fetch_blocked: bool  # jobs API budget exhausted: stop fetching and broadening
     # --- analysis ---------------------------------------------------------------------------
     batch_results: Annotated[list[BatchAnalysis], operator.add]  # fan-in from parallel workers
     stats: MarketStats  # deterministic numbers

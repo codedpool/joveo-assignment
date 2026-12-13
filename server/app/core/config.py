@@ -54,6 +54,8 @@ class Settings(BaseSettings):
     # Agent behaviour
     max_clarify_rounds: int = 2
     max_broaden_retries: int = 2
+    max_tool_rounds: int = 6  # cap on model <-> tool round trips in one fetch loop
+    max_plan_rounds: int = 3  # plan drafts before a rejected plan is accepted anyway
     min_relevant_postings: int = 25
     default_target_postings: int = 100
     batch_threshold: int = 200  # split into batches only above this many postings

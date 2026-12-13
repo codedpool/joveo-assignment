@@ -55,6 +55,7 @@ def make_search_tool(provider: JobsProvider, results_per_page: int = 50) -> Base
         warnings: list[str] = []
         lines: list[str] = []
         total: int | None = None
+        blocked = False
 
         for page in range(1, max(1, min(pages, MAX_PAGES_PER_CALL)) + 1):
             try:
@@ -73,6 +74,7 @@ def make_search_tool(provider: JobsProvider, results_per_page: int = 50) -> Base
             try:
                 result = await provider.search(params, run_id=run_id)
             except BudgetExceeded as e:
+                blocked = True
                 warnings.append(str(e))
                 lines.append(f"STOP: {e}. Do not call the tool again; work with what you have.")
                 log_entries.append(_entry(params, error=str(e)))
@@ -103,6 +105,8 @@ def make_search_tool(provider: JobsProvider, results_per_page: int = 50) -> Base
             update["market_total"] = total
         if warnings:
             update["warnings"] = warnings
+        if blocked:
+            update["fetch_blocked"] = True
         return Command(update=update)
 
     return search_jobs
