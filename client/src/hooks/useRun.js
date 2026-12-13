@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useReducer, useRef } from "react";
-import { ApiError, resumeRun, startRun } from "@/lib/api";
+import { ApiError, getRun, resumeRun, startRun } from "@/lib/api";
+import { forgetActive, readActive, rememberActive } from "@/lib/history";
 
 /**
  * Run state machine.
@@ -37,6 +38,17 @@ function reducer(state, action) {
       return { ...state, phase: "running", pause: null };
     case "brief":
       return { ...state, result: action.result };
+    case "restore": // open a finished brief from history
+      return { ...initial, phase: "done", threadId: action.id, request: action.request, result: action.result };
+    case "recover": // a paused run found again after a refresh
+      return {
+        ...initial,
+        phase: action.pause.type === "clarify" ? "clarify" : "plan",
+        threadId: action.threadId,
+        request: action.request,
+        events: action.events,
+        pause: action.pause,
+      };
     case "done":
       return { ...state, phase: "done", budget: action.budget };
     case "error":
@@ -52,6 +64,7 @@ export function useRun({ userId, passcode, onFinished }) {
   const [state, dispatch] = useReducer(reducer, initial);
   const abortRef = useRef(null);
   const threadRef = useRef(null);
+  const requestRef = useRef(null);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -59,14 +72,17 @@ export function useRun({ userId, passcode, onFinished }) {
     (name, data) => {
       if (name === "run") {
         threadRef.current = data.thread_id;
+        rememberActive(data.thread_id, requestRef.current);
         dispatch({ type: "run", threadId: data.thread_id });
       } else if (name === "node") dispatch({ type: "node", event: data });
       else if (name === "interrupt") dispatch({ type: "interrupt", pause: data });
       else if (name === "brief") dispatch({ type: "brief", result: data });
       else if (name === "done") {
+        forgetActive();
         dispatch({ type: "done", budget: data.budget });
         onFinished?.(data.budget);
       } else if (name === "error") {
+        forgetActive();
         dispatch({ type: "error", error: { code: data.code, message: data.message } });
       }
     },
@@ -83,6 +99,8 @@ export function useRun({ userId, passcode, onFinished }) {
       } catch (e) {
         if (e.name === "AbortError") return;
         const error = e instanceof ApiError ? e : new ApiError("Something went wrong.", "unknown");
+        if (error.status === 404) error.code = "expired"; // the server no longer knows this run
+        forgetActive();
         dispatch({ type: "error", error: { code: error.code, message: error.message } });
       }
     },
@@ -91,6 +109,7 @@ export function useRun({ userId, passcode, onFinished }) {
 
   const start = useCallback(
     (request) => {
+      requestRef.current = request;
       dispatch({ type: "start", request });
       return drive((opts) => startRun({ ...request, user_id: userId }, opts));
     },
@@ -107,9 +126,43 @@ export function useRun({ userId, passcode, onFinished }) {
 
   const reset = useCallback(() => {
     abortRef.current?.abort();
+    forgetActive();
     threadRef.current = null;
     dispatch({ type: "reset" });
   }, []);
 
-  return { state, start, answer, reset };
+  /** Show a finished brief from history without running anything. */
+  const open = useCallback((id, result) => {
+    abortRef.current?.abort();
+    forgetActive();
+    const req = result.brief.run_notes.request;
+    dispatch({ type: "restore", id, request: { role: req.role, location: req.location }, result });
+  }, []);
+
+  /** After a refresh: put a paused run back on screen, or drop it if the server forgot it. */
+  const recover = useCallback(async () => {
+    const active = readActive();
+    if (!active) return;
+    try {
+      const run = await getRun(active.threadId);
+      if (run.status === "paused" && run.interrupt) {
+        threadRef.current = active.threadId;
+        requestRef.current = active.request;
+        const pause = run.interrupt;
+        const events = [{ node: "intake" }];
+        if (pause.type === "clarify") events.push({ node: "assess_clarity", clear: false, questions: pause.questions.length });
+        else {
+          events.push({ node: "assess_clarity", clear: true });
+          events.push({ node: "plan_search", titles: pause.plan.title_variants, country: pause.plan.country, location: pause.plan.location });
+        }
+        dispatch({ type: "recover", threadId: active.threadId, request: active.request, events, pause });
+        return;
+      }
+    } catch {
+      /* unknown run or server down: fall through and forget it */
+    }
+    forgetActive();
+  }, []);
+
+  return { state, start, answer, reset, open, recover };
 }

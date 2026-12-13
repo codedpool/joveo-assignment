@@ -8,13 +8,16 @@ import ErrorNotice from "@/components/ErrorNotice";
 import LiveRun from "@/components/LiveRun";
 import Method from "@/components/Method";
 import PlanApproval from "@/components/PlanApproval";
+import RecentBriefs from "@/components/RecentBriefs";
 import QuestionsPanel from "@/components/QuestionsPanel";
 import RequestForm from "@/components/RequestForm";
 import SiteHeader from "@/components/SiteHeader";
 import Trail from "@/components/Trail";
+import { useHistory } from "@/hooks/useHistory";
 import { useRun } from "@/hooks/useRun";
 import { useServer } from "@/hooks/useServer";
 import { buildStations } from "@/lib/stations";
+import { saveEntry } from "@/lib/history";
 
 function useStored(key, storage, fallback) {
   const [value, setValue] = useState(fallback);
@@ -42,9 +45,19 @@ export default function Home() {
   const [userId] = useStored("scout-user-id", "localStorage", null);
   const [passcode, setPasscode] = useStored("scout-passcode", "sessionStorage", "");
   const { setBudget } = server;
-  const { state, start, answer, reset } = useRun({ userId, passcode, onFinished: setBudget });
+  const { state, start, answer, reset, open, recover } = useRun({ userId, passcode, onFinished: setBudget });
 
   const idle = state.phase === "idle";
+  const recent = useHistory(userId, idle);
+
+  // Keep every finished brief in this browser, then pick up a paused run after a refresh.
+  const finished = state.result;
+  useEffect(() => {
+    if (finished?.id) saveEntry(finished.id, finished);
+  }, [finished]);
+  useEffect(() => {
+    recover();
+  }, [recover]);
   const needsPasscode = server.health?.passcode_required;
 
   const header = (
@@ -100,7 +113,8 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <div className="bg-gradient-to-b from-[#eceffa] to-[#eceffa]">
+        <div className="bg-[#eceffa]">
+          <RecentBriefs items={recent} onOpen={open} />
           <Method />
         </div>
         <Closing />

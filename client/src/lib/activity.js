@@ -23,7 +23,9 @@ export function describe(e) {
     case "broaden_search":
       return `Too few matches, so the search was widened (attempt ${e.attempt}).`;
     case "analyze_batch":
-      return `Read batch ${e.batch}: ${n(e.analysed, "posting", "postings")} checked for skills and pay.`;
+      return `Read batch ${e.batch}: ${n(e.analysed, "posting", "postings")} checked for skills and pay${
+        e.reused ? `, ${e.reused} reused from earlier runs` : ""
+      }.`;
     case "merge_analysis":
       return `${e.relevant} postings are relevant to the role. Working out pay, skills and demand.`;
     case "write_brief":

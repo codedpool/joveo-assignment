@@ -1,4 +1,5 @@
 const ADVICE = {
+  expired: "The server restarted since this run began, so its progress was lost. Start the request again; anything already searched is cached, so it is quick.",
   network: "The server could not be reached. If it was idle it may still be waking up, which can take up to a minute. Try again shortly.",
   passcode: "This demo needs a passcode. Enter the right one at the top of the page and try again.",
   rate_limit: "Too many runs in a short time. Wait a minute and try again.",
