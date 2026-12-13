@@ -6,9 +6,11 @@ from collections.abc import Callable
 from typing import Literal
 
 from langchain_core.messages import AIMessage, ToolMessage
+from langgraph.types import Send
 
 from app.core.config import Settings
 from app.graph.state import AgentState
+from app.services.batching import make_batches
 
 
 def route_after_clarity(state: AgentState) -> Literal["clarify", "plan_search"]:
@@ -55,10 +57,22 @@ def coverage_decision(state: AgentState, settings: Settings) -> Literal["broaden
     return "broaden"
 
 
-def make_route_after_check(
-    settings: Settings,
-) -> Callable[[AgentState], Literal["broaden_search", "analyse"]]:
-    def route(state: AgentState) -> Literal["broaden_search", "analyse"]:
-        return "broaden_search" if coverage_decision(state, settings) == "broaden" else "analyse"
+def make_route_after_check(settings: Settings) -> Callable[[AgentState], str | list[Send]]:
+    """Too few postings -> broaden. Otherwise fan out one parallel worker per batch."""
+
+    def route(state: AgentState) -> str | list[Send]:
+        if coverage_decision(state, settings) == "broaden":
+            return "broaden_search"
+        batches = make_batches(state.get("postings", []), settings.batch_size)
+        if not batches:
+            return "merge_analysis"  # nothing to analyse; the brief will say so
+        role, titles = state["request"].role, state["plan"].title_variants
+        return [
+            Send(
+                "analyze_batch",
+                {"postings": batch, "batch_index": i, "role": role, "titles": titles},
+            )
+            for i, batch in enumerate(batches)
+        ]
 
     return route

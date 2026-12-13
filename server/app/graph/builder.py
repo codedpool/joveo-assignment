@@ -11,7 +11,8 @@ load_preferences -> intake -> assess_clarity --(unclear)--> clarify (INTERRUPT) 
           +----------------- broaden_search <------|------------------------------------+
                                                    |(enough, or retries used up)
                                                    v
-                                                analysis ...
+                         analyze_batch x N (Send, parallel) -> merge_analysis -> write_brief
+                                                   -> save_preferences -> END
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from langgraph.prebuilt import ToolNode
 
 from app.graph import routing
 from app.graph.deps import Deps
+from app.graph.nodes.analysis import make_analyze_batch, make_merge_analysis
 from app.graph.nodes.approve_plan import make_approve_plan
 from app.graph.nodes.assess_clarity import make_assess_clarity
 from app.graph.nodes.broaden_search import make_broaden_search
@@ -31,18 +33,9 @@ from app.graph.nodes.dedupe_filter import make_dedupe_filter
 from app.graph.nodes.fetch_agent import make_fetch_agent
 from app.graph.nodes.intake import make_intake
 from app.graph.nodes.plan_search import make_plan_search
-from app.graph.nodes.preferences import make_load_preferences
+from app.graph.nodes.preferences import make_load_preferences, make_save_preferences
+from app.graph.nodes.write_brief import make_write_brief
 from app.graph.state import AgentState
-
-
-def add_analysis_stage(graph: StateGraph, deps: Deps) -> None:
-    """Placeholder until the analysis and brief nodes are wired in."""
-
-    async def analyse(state: AgentState) -> dict:
-        return {}
-
-    graph.add_node("analyse", analyse)
-    graph.add_edge("analyse", END)
 
 
 def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None = None):
@@ -60,6 +53,10 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None = None):
     g.add_node("dedupe_filter", make_dedupe_filter())
     g.add_node("check_enough", make_check_enough(s))
     g.add_node("broaden_search", make_broaden_search(deps))
+    g.add_node("analyze_batch", make_analyze_batch(deps))
+    g.add_node("merge_analysis", make_merge_analysis())
+    g.add_node("write_brief", make_write_brief(deps))
+    g.add_node("save_preferences", make_save_preferences())
 
     g.add_edge(START, "load_preferences")
     g.add_edge("load_preferences", "intake")
@@ -86,9 +83,11 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None = None):
     g.add_conditional_edges(
         "check_enough",
         routing.make_route_after_check(s),
-        {"broaden_search": "broaden_search", "analyse": "analyse"},
+        ["broaden_search", "merge_analysis", "analyze_batch"],
     )
     g.add_edge("broaden_search", "fetch_agent")
-
-    add_analysis_stage(g, deps)
+    g.add_edge("analyze_batch", "merge_analysis")
+    g.add_edge("merge_analysis", "write_brief")
+    g.add_edge("write_brief", "save_preferences")
+    g.add_edge("save_preferences", END)
     return g.compile(checkpointer=checkpointer, store=deps.store)
