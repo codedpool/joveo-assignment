@@ -5,6 +5,7 @@ import pytest
 
 from app.core.runtime import Runtime
 from app.main import create_app
+from app.services.brief_store import BriefStore
 from app.services.jobs.budget import CallBudget
 from app.services.spend import SpendTracker
 from tests.graph.helpers import make_app
@@ -34,6 +35,7 @@ def make_client(tmp_path):
             spend=SpendTracker(tmp_path / "spend.json", 1.0),
             budget=CallBudget(tmp_path / "budget.json", 25, 4, already_used=2),
             store=deps.store,
+            briefs=BriefStore(tmp_path / "briefs"),
         )
         transport = httpx.ASGITransport(app=create_app(runtime))
         return httpx.AsyncClient(transport=transport, base_url="http://test")

@@ -105,3 +105,21 @@ async def run_state(thread_id: str, runtime: Runtime = Depends(get_runtime)) -> 
 async def preferences(user_id: str, runtime: Runtime = Depends(get_runtime)) -> dict[str, Any]:
     item = await runtime.store.aget(("users", user_id), "prefs")
     return (UserPrefs.model_validate(item.value) if item else UserPrefs()).model_dump()
+
+
+@router.get("/briefs")
+async def list_briefs(
+    user_id: str, limit: int = 20, runtime: Runtime = Depends(get_runtime)
+) -> dict[str, Any]:
+    """Recent finished briefs for one user, newest first."""
+    if runtime.briefs is None:
+        return {"briefs": []}
+    return {"briefs": runtime.briefs.list(user_id, max(1, min(limit, 50)))}
+
+
+@router.get("/briefs/{brief_id}")
+async def get_brief(brief_id: str, runtime: Runtime = Depends(get_runtime)) -> dict[str, Any]:
+    entry = runtime.briefs.get(brief_id) if runtime.briefs else None
+    if entry is None:
+        raise HTTPException(status_code=404, detail="Unknown brief.")
+    return {k: entry[k] for k in ("id", "created_at", "brief", "markdown", "stats")}

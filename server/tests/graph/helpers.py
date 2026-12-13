@@ -18,13 +18,20 @@ PLAN = SearchPlan(title_variants=["Data Analyst"], country="in", location="Banga
 CALL = {"what": "Data Analyst", "country": "in", "where": "Bangalore", "pages": 1}
 
 
-def make_app(chat: FakeChat, jobs: FakeJobs, fallback: FakeChat | None = None, **settings):
+def make_app(
+    chat: FakeChat,
+    jobs: FakeJobs,
+    fallback: FakeChat | None = None,
+    extraction_cache=None,
+    **settings,
+):
     cfg = {"auto_approve_plan": True, "min_relevant_postings": 25, **settings}
     deps = Deps(
         settings=Settings(_env_file=None, **cfg),
         llms=FakeLLMs(chat, fallback),
         search_tool=make_search_tool(jobs),
         store=InMemoryStore(),
+        extraction_cache=extraction_cache,
     )
     return build_graph(deps, checkpointer=make_checkpointer()), deps
 

@@ -12,6 +12,8 @@ from app.core.config import Settings, get_settings
 from app.graph.builder import build_graph
 from app.graph.checkpoint import make_checkpointer
 from app.graph.deps import Deps
+from app.services.brief_store import BriefStore
+from app.services.extraction_cache import ExtractionCache
 from app.services.jobs.adzuna import AdzunaClient
 from app.services.jobs.budget import CallBudget
 from app.services.jobs.cache import ResponseCache
@@ -27,6 +29,7 @@ class Runtime:
     spend: SpendTracker
     budget: CallBudget
     store: BaseStore
+    briefs: BriefStore | None = None
 
 
 def build_runtime(settings: Settings | None = None) -> Runtime:
@@ -51,6 +54,7 @@ def build_runtime(settings: Settings | None = None) -> Runtime:
         llms=LLMFactory(s, spend),
         search_tool=make_search_tool(jobs, results_per_page=s.results_per_page),
         store=InMemoryStore(),
+        extraction_cache=ExtractionCache(s.cache_dir / "extractions"),
     )
     return Runtime(
         settings=s,
@@ -58,4 +62,5 @@ def build_runtime(settings: Settings | None = None) -> Runtime:
         spend=spend,
         budget=budget,
         store=deps.store,
+        briefs=BriefStore(s.cache_dir / "briefs"),
     )

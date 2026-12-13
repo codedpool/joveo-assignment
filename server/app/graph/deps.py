@@ -12,6 +12,7 @@ from langchain_core.tools import BaseTool
 from langgraph.store.base import BaseStore
 
 from app.core.config import Settings
+from app.services.extraction_cache import ExtractionCache
 
 
 class LLMProvider(Protocol):
@@ -29,3 +30,4 @@ class Deps:
     llms: LLMProvider
     search_tool: BaseTool
     store: BaseStore
+    extraction_cache: ExtractionCache | None = None

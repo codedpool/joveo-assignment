@@ -45,26 +45,50 @@ def make_analyze_batch(deps: Deps):
         index: int = batch["batch_index"]
         role, titles = batch["role"], batch["titles"]
         all_ids = [p.id for p in postings]
+        chars = deps.settings.description_chars
+        cache = deps.extraction_cache
+        ns = cache.namespace(role, titles, deps.settings.model_fast) if cache else ""
+
+        # Postings the model has already read for this exact role and prompt cost nothing.
+        kept: list[PostingExtraction] = []
+        todo: list[Posting] = []
+        for p in postings:
+            hit = cache.get(ns, p, chars) if cache else None
+            if hit:
+                kept.append(hit)
+            else:
+                todo.append(p)
+        n_cached = len(kept)
+
         warnings: list[str] = []
-        try:
-            kept, notes = await _extract(deps, postings, role, titles, f"batch {index + 1}")
-            warnings += notes
-            missing = [p for p in postings if p.id not in {e.id for e in kept}]
-            if missing:  # one targeted retry for postings the model skipped
-                again, notes = await _extract(
-                    deps, missing, role, titles, f"batch {index + 1} retry"
-                )
+        error: str | None = None
+        if todo:
+            try:
+                fresh, notes = await _extract(deps, todo, role, titles, f"batch {index + 1}")
                 warnings += notes
-                kept += again
-            done = {e.id for e in kept}
-            result = BatchAnalysis(
-                batch_index=index,
-                extractions=kept,
-                failed_ids=[i for i in all_ids if i not in done],
-            )
-        except (StructuredOutputError, LLMBudgetExceeded) as e:
-            result = BatchAnalysis(batch_index=index, failed_ids=all_ids, error=str(e))
-            warnings.append(f"Analysis batch {index + 1} failed and was skipped: {e}")
+                missing = [p for p in todo if p.id not in {e.id for e in fresh}]
+                if missing:  # one targeted retry for postings the model skipped
+                    again, notes = await _extract(
+                        deps, missing, role, titles, f"batch {index + 1} retry"
+                    )
+                    warnings += notes
+                    fresh += again
+                if cache:
+                    by_id = {p.id: p for p in todo}
+                    for e in fresh:
+                        cache.put(ns, by_id[e.id], chars, e)
+                kept += fresh
+            except (StructuredOutputError, LLMBudgetExceeded) as e:
+                error = str(e)
+                warnings.append(f"Analysis batch {index + 1} failed and was skipped: {e}")
+        done = {e.id for e in kept}
+        result = BatchAnalysis(
+            batch_index=index,
+            extractions=kept,
+            failed_ids=[i for i in all_ids if i not in done],
+            error=error,
+            n_cached=n_cached,
+        )
         update: dict = {"batch_results": [result]}
         if warnings:
             update["warnings"] = warnings

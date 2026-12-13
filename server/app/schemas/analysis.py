@@ -14,6 +14,7 @@ class BatchAnalysis(BaseModel):
     extractions: list[PostingExtraction] = Field(default_factory=list)
     failed_ids: list[str] = Field(default_factory=list, description="Postings the batch skipped")
     error: str | None = None
+    n_cached: int = Field(default=0, description="Extractions reused from earlier runs")
 
 
 class EmployerCount(BaseModel):

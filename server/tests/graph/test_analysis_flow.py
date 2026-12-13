@@ -246,3 +246,30 @@ async def test_run_notes_record_questions_answers_assumptions_and_markdown_shows
     md = out["brief_markdown"]
     assert "Which discipline? -> Software" in md and "## Run notes" in md
     assert "| Insight | Confidence | Postings behind it |" in md
+
+
+# ---- reuse across runs ----------------------------------------------------------------------
+async def test_a_repeat_run_reuses_earlier_extractions_instead_of_calling_the_model(tmp_path):
+    from app.services.extraction_cache import ExtractionCache
+
+    cache = ExtractionCache(tmp_path)
+    chat = FakeChat(
+        {
+            ClarityAssessment: CLEAR,
+            SearchPlan: PLAN,
+            BatchExtraction: extraction_handler(),
+            DraftBrief: good_draft(),
+        },
+        tool_script=[TWO_PAGES, None, TWO_PAGES, None],
+    )
+    jobs = FakeJobs(make_postings(60, salary_min=500_000, salary_max=700_000), total=2995)
+    app, _ = make_app(chat, jobs, extraction_cache=cache)
+
+    first = await app.ainvoke(request(), config("a"))
+    calls_after_first = len(chat.structured_inputs["BatchExtraction"])
+    second = await app.ainvoke(request(), config("b"))
+
+    assert calls_after_first == 2  # 60 postings, two batches
+    assert len(chat.structured_inputs["BatchExtraction"]) == calls_after_first  # no new calls
+    assert sum(b.n_cached for b in second["batch_results"]) == 60
+    assert second["stats"].skills == first["stats"].skills  # identical numbers either way

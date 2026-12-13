@@ -173,3 +173,21 @@ async def test_budget_health_and_preferences_endpoints(make_client):
         assert (await client.get("/api/preferences/u1")).json()["currency"] is None
         await client.post("/api/runs", json={**BODY, "currency": "INR"})
         assert (await client.get("/api/preferences/u1")).json()["currency"] == "INR"
+
+
+async def test_finished_briefs_are_saved_listed_and_fetchable(make_client):
+    async with make_client(chat(), FakeJobs(make_postings(60)), auto_approve_plan=True) as c:
+        events = parse_sse((await c.post("/api/runs", json=BODY)).text)
+        brief_id = dict(events)["brief"]["id"]
+
+        listed = (await c.get("/api/briefs", params={"user_id": "u1"})).json()["briefs"]
+        assert [b["id"] for b in listed] == [brief_id]
+        assert listed[0]["role"] == "Data Analyst" and listed[0]["n_relevant"] == 60
+        assert (await c.get("/api/briefs", params={"user_id": "other"})).json() == {"briefs": []}
+
+        full = (await c.get(f"/api/briefs/{brief_id}")).json()
+        assert full["brief"]["recommendations"]["suggested_title"] == "Data Analyst"
+        assert "# Talent market brief" in full["markdown"] and full["stats"]["n_relevant"] == 60
+
+        assert (await c.get("/api/briefs/" + "0" * 32)).status_code == 404
+        assert (await c.get("/api/briefs/..%2F..%2Fsecret")).status_code == 404
