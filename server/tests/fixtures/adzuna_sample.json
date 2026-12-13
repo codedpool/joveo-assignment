@@ -1,0 +1,44 @@
+{
+  "count": 2995,
+  "mean": 1000000,
+  "results": [
+    {
+      "id": "1001",
+      "title": "Senior Data Analyst",
+      "company": {"display_name": "Acme Analytics"},
+      "location": {"display_name": "Bangalore, Karnataka", "area": ["India", "Karnataka", "Bangalore"]},
+      "created": "2026-12-10T08:00:00Z",
+      "description": "Looking for a data analyst with SQL, Python and Power BI. 3+ years.",
+      "salary_min": 1200000,
+      "salary_max": 1800000,
+      "salary_is_predicted": "0",
+      "redirect_url": "https://example.test/1001",
+      "category": {"label": "IT Jobs", "tag": "it-jobs"}
+    },
+    {
+      "id": "1002",
+      "title": "Data Analyst",
+      "company": {"display_name": "Beta Corp"},
+      "location": {"display_name": "Bengaluru"},
+      "created": "2026-12-01T08:00:00Z",
+      "description": "Excel, SQL, Tableau. Postgres experience a plus.",
+      "salary_min": 700000,
+      "salary_max": 900000,
+      "salary_is_predicted": "1",
+      "redirect_url": "https://example.test/1002",
+      "category": {"label": "IT Jobs"}
+    },
+    {
+      "id": "1003",
+      "title": "Junior Data Analyst",
+      "company": {"display_name": "Gamma Ltd"},
+      "location": {"display_name": "Bangalore"},
+      "created": "2026-11-20T08:00:00Z",
+      "description": "Entry level. SQL and Excel.",
+      "redirect_url": "https://example.test/1003"
+    },
+    {"id": null, "title": "Broken entry with no id"},
+    {"id": "1005", "title": "   "},
+    "not-a-dict"
+  ]
+}
