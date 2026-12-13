@@ -22,7 +22,7 @@ There are two pauses, both built on `interrupt()` with a checkpointer. First, if
 - **Employer vocabulary leaks into skills.** One large employer's repeated postings made a product name the top skill in the Texas sample. I left it visible rather than hiding it.
 - **The outlook is a rule-based score, not a forecast.** The model only phrases the reason.
 - **Model and quota failures.** Structured calls go primary model, then a repair retry with the validation error, then a fallback model. If the brief still cannot be produced, a template brief is built from the same facts. API budgets (25 job calls in total, a dollar cap on model spend) stop the run cleanly and say so.
-- **State is in memory**, so a paused run does not survive a server restart.
+- **Paused runs live in memory** (checkpointer), so a run paused at the moment of a server restart cannot be resumed. Finished briefs are saved to disk and in the browser, so they are not lost.
 
 ## What I would do next
 

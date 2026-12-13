@@ -93,6 +93,8 @@ Both pauses use `interrupt()`. The checkpointer saves the state keyed by `thread
 
 `ainvoke_structured` (`app/services/structured.py`) wraps every model call that must return a schema: primary model, then a repair retry with the validation error pasted back, then the fallback model. A spend tracker raises `LLMBudgetExceeded` once the estimated cost reaches `LLM_HARD_CAP_USD`; that error is never retried. If the brief cannot be written, a deterministic template brief is produced from the same facts.
 
+Reuse across runs: `analyze_batch` first looks each posting up in an on-disk extraction cache keyed by the posting text, requested role, title variants, model and a hash of the extraction prompt, and sends only the misses to the model. Changing any of those invalidates the entry, so a stale extraction is never reused. Finished briefs are written to disk when a run completes and the client keeps its own copy.
+
 Job API access has three layers: a disk cache keyed by request hash (always checked first), a per-run call cap, and a persistent lifetime cap. A blocked fetch sets `fetch_blocked` and the graph carries on with what it has.
 
 ## Extras implemented
@@ -112,6 +114,8 @@ Job API access has three layers: a disk cache keyed by request hash (always chec
 | `POST /api/runs` | Start a run; streams SSE events until the run finishes or pauses |
 | `POST /api/runs/{thread_id}/resume` | Resume a paused run with `{"value": ...}`; streams the rest |
 | `GET /api/runs/{thread_id}` | Current state of a run |
+| `GET /api/briefs?user_id=` | Summaries of the user's recent finished briefs, newest first |
+| `GET /api/briefs/{id}` | One saved brief with its Markdown and statistics |
 | `GET /api/preferences/{user_id}` | Remembered preferences |
 | `GET /api/budget`, `GET /api/health` | Usage counters and server status |
 

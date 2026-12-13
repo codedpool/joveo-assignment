@@ -85,6 +85,19 @@ cd ../client && npm run lint && npm run build
 
 Model choice, measured costs and the spend tracker are in [docs/MODELS_AND_COST.md](docs/MODELS_AND_COST.md).
 
+## What is saved, and where
+
+| What | Where | Survives |
+| --- | --- | --- |
+| Raw job API responses | `server/.cache/adzuna/` | Server restarts (not an ephemeral disk reset) |
+| Model extractions, one per posting | `server/.cache/extractions/` | Same. Reused only when the posting text, role, titles, model and prompt are all unchanged |
+| Finished briefs | `server/.cache/briefs/` (latest 60) | Same. Listed at `GET /api/briefs`, opened at `GET /api/briefs/{id}` |
+| Finished briefs (last 8) | The browser's local storage | Refreshes, server restarts and redeploys |
+| The run in progress | The tab's session storage | A refresh while paused at a question or plan |
+| API and spend counters | `server/.cache/*.json` | Same as the cache |
+
+A repeat search costs no job API calls and a repeat analysis costs far fewer model calls. On a host with an ephemeral disk (Render's free tier) the server-side files are lost on restart, which is why the browser keeps its own copy of finished briefs.
+
 ## Sample runs
 
 | Run | Request | Pauses | Folder |
@@ -113,5 +126,5 @@ Free Render instances sleep when idle, so the first request can take up to a min
 - **Skill counts are a lower bound.** Adzuna returns roughly 500 characters of each description, so skills mentioned later in a posting are missed.
 - **Employer-specific skills can surface.** When one employer posts many near-identical roles, its product names can rank as skills (the Texas sample shows this).
 - **The hiring outlook is a heuristic**: a score over volume, competition, requirement load and freshness, not a forecast. The thresholds are documented in the architecture doc.
-- **State is in memory.** The checkpointer and long-term preference store reset when the server restarts, so a paused run does not survive a redeploy. Swapping in a Postgres checkpointer is a small change in `app/graph/checkpoint.py`.
+- **Paused runs live in memory.** The checkpointer and the long-term preference store reset when the server restarts, so a run paused at that moment cannot be resumed; the UI says so and offers to start again (the search itself is cached, so this is quick). Finished briefs are not affected, see below.
 - **One data source, one country per search.** No cross-source verification.
