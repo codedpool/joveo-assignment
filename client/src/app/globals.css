@@ -48,7 +48,7 @@ h1, h2, h3 {
 
 /* Frosted surface used for every panel that floats over the sky. */
 .glass {
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.86);
   backdrop-filter: blur(14px) saturate(1.1);
   -webkit-backdrop-filter: blur(14px) saturate(1.1);
   border: 1px solid rgba(255, 255, 255, 0.7);
@@ -62,6 +62,16 @@ h1, h2, h3 {
 }
 .settle { animation: settle 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
+/* Small things arriving: a log line, a station detail. */
+@keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.fade-in { animation: fade-in 450ms ease-out both; }
+
+/* The finished brief unfolds once, section by section. */
+.reveal { animation: settle 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 110ms); }
+
+@keyframes indeterminate { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+.indeterminate { animation: indeterminate 1.8s ease-in-out infinite; }
+
 @keyframes pulse-ring {
   0% { box-shadow: 0 0 0 0 rgba(207, 66, 25, 0.35); }
   100% { box-shadow: 0 0 0 10px rgba(207, 66, 25, 0); }
@@ -71,7 +81,7 @@ h1, h2, h3 {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .settle, .station-active { animation: none; }
+  .settle, .station-active, .fade-in, .reveal, .indeterminate { animation: none; }
   .trail-fill { transition: none; }
 }
 

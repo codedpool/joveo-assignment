@@ -5,6 +5,7 @@ import Image from "next/image";
 import BriefView from "@/components/BriefView";
 import Closing from "@/components/Closing";
 import ErrorNotice from "@/components/ErrorNotice";
+import LiveRun from "@/components/LiveRun";
 import Method from "@/components/Method";
 import PlanApproval from "@/components/PlanApproval";
 import QuestionsPanel from "@/components/QuestionsPanel";
@@ -13,6 +14,7 @@ import SiteHeader from "@/components/SiteHeader";
 import Trail from "@/components/Trail";
 import { useRun } from "@/hooks/useRun";
 import { useServer } from "@/hooks/useServer";
+import { buildStations } from "@/lib/stations";
 
 function useStored(key, storage, fallback) {
   const [value, setValue] = useState(fallback);
@@ -115,15 +117,20 @@ export default function Home() {
       <div className="mx-auto max-w-6xl px-5 sm:px-8 pt-6 pb-20">
         {header}
         <div className="mt-8">{notices}</div>
-        <div className="grid gap-6 lg:grid-cols-[17rem_1fr] items-start">
-          <aside className="glass rounded-3xl p-6 lg:sticky lg:top-6">
-            <Trail events={state.events} phase={state.phase} />
+        <div className="glass grid min-h-[34rem] rounded-3xl lg:grid-cols-[17rem_1fr]">
+          <aside className="border-b border-ink/10 bg-white/50 p-6 max-lg:rounded-t-3xl lg:rounded-l-3xl lg:border-b-0 lg:border-r">
+            <div className="lg:sticky lg:top-6">
+              <Trail events={state.events} phase={state.phase} />
+            </div>
           </aside>
-          <main aria-live="polite" className="glass rounded-3xl p-6 sm:p-10 min-w-0">
+          <main aria-live="polite" className="min-w-0 p-6 sm:p-10">
             {state.phase === "running" && !state.result && (
-              <p className="font-display text-2xl text-slate">
-                Scouting {state.request.role} in {state.request.location}. This takes under a minute.
-              </p>
+              <LiveRun
+                key={state.threadId}
+                request={state.request}
+                events={state.events}
+                station={buildStations(state.events, state.phase).find((st) => st.status === "active")?.label}
+              />
             )}
             {state.phase === "clarify" && (
               <QuestionsPanel key={state.pause.round} pause={state.pause} onSubmit={answer} />

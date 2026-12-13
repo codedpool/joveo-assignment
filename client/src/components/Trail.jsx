@@ -1,7 +1,7 @@
 import { buildStations } from "@/lib/stations";
 
 function Marker({ status }) {
-  const base = "relative z-10 flex h-7 w-7 items-center justify-center rounded-full border-2 bg-fog";
+  const base = "relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 bg-fog";
   if (status === "done")
     return (
       <span className={`${base} border-ink bg-ink text-white`} aria-hidden>
@@ -42,7 +42,7 @@ export default function Trail({ events, phase }) {
                 {s.label}
               </p>
               {s.status === "waiting" && <p className="text-sm text-trail font-medium">Needs your input</p>}
-              {s.detail && s.status !== "waiting" && <p className="text-sm text-slate break-words">{s.detail}</p>}
+              {s.detail && s.status !== "waiting" && <p key={s.detail} className="fade-in text-sm text-slate break-words">{s.detail}</p>}
             </div>
           </li>
         ))}

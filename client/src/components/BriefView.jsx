@@ -32,7 +32,7 @@ export default function BriefView({ result, onReset }) {
 
   return (
     <article className="max-w-3xl">
-      <header className="flex flex-wrap items-start justify-between gap-4">
+      <header className="reveal flex flex-wrap items-start justify-between gap-4" style={{ "--i": 0 }}>
         <div>
           <h2 className="text-3xl sm:text-4xl font-medium">{req.role} in {req.location}</h2>
           <p className="mt-1 text-slate">Talent market brief</p>
@@ -44,15 +44,15 @@ export default function BriefView({ result, onReset }) {
         </div>
       </header>
 
-      <p className="brief-prose mt-8 text-[1.35rem] leading-[1.55]">{brief.summary}</p>
+      <p className="reveal brief-prose mt-8 text-[1.35rem] leading-[1.55]" style={{ "--i": 1 }}>{brief.summary}</p>
 
-      <section className="mt-6 flex flex-wrap items-baseline gap-x-4 gap-y-2" aria-label="Hiring outlook">
+      <section className="reveal mt-6 flex flex-wrap items-baseline gap-x-4 gap-y-2" aria-label="Hiring outlook" style={{ "--i": 2 }}>
         <span className="rounded-full bg-ink text-white px-4 py-1.5 text-lg font-medium">{outlook.label}</span>
         <ConfidenceBadge level={outlook.confidence} />
         <p className="brief-prose basis-full text-lg">{outlook.reason}</p>
       </section>
 
-      <section className="mt-12" aria-labelledby="insights">
+      <section className="reveal mt-12" aria-labelledby="insights" style={{ "--i": 3 }}>
         <h3 id="insights" className="text-2xl font-medium">What the postings show</h3>
         <ul className="mt-4 divide-y divide-rule border-y border-rule">
           {brief.insights.map((i, idx) => (
@@ -69,7 +69,7 @@ export default function BriefView({ result, onReset }) {
         </ul>
       </section>
 
-      <section className="mt-12 grid gap-10 md:grid-cols-2" aria-labelledby="recs">
+      <section className="reveal mt-12 grid gap-10 md:grid-cols-2" aria-labelledby="recs" style={{ "--i": 4 }}>
         <div>
           <h3 id="recs" className="text-2xl font-medium">What to put in the job ad</h3>
           <dl className="mt-4 space-y-6">
@@ -103,9 +103,9 @@ export default function BriefView({ result, onReset }) {
         </div>
       </section>
 
-      <section className="mt-12"><RunNotes notes={brief.run_notes} /></section>
+      <section className="reveal mt-12" style={{ "--i": 5 }}><RunNotes notes={brief.run_notes} /></section>
 
-      <footer className="mt-10">
+      <footer className="reveal mt-10" style={{ "--i": 6 }}>
         <button onClick={onReset} className="rounded-full bg-trail text-white px-6 py-3 font-medium hover:brightness-110 transition">
           Scout another market
         </button>
