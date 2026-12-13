@@ -1,26 +1,78 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Palette taken from the paintings: lavender sky, deep dusk ink, and the
+   robin's breast as the one warm accent. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-fog: #eceffa;
+  --color-paper: #ffffff;
+  --color-ink: #1f2430;
+  --color-slate: #596070;
+  --color-rule: #d9dcec;
+  --color-trail: #cf4219;
+  --color-trail-soft: #fbe7df;
+  --color-high: #3f6b3a;
+  --color-high-soft: #e2eedd;
+  --color-medium: #96620f;
+  --color-medium-soft: #f8ecd0;
+  --color-low: #a8322c;
+  --color-low-soft: #f8e1df;
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-fog);
+  color: var(--color-ink);
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist), system-ui, sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
 }
+
+h1, h2, h3 {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+}
+
+::selection { background: rgba(207, 66, 25, 0.22); }
+
+:focus-visible {
+  outline: 2px solid var(--color-trail);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Frosted surface used for every panel that floats over the sky. */
+.glass {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 30px 70px -45px rgba(31, 36, 80, 0.45);
+}
+
+/* The one entrance: the hero copy settles in once on load. */
+@keyframes settle {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.settle { animation: settle 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(207, 66, 25, 0.35); }
+  100% { box-shadow: 0 0 0 10px rgba(207, 66, 25, 0); }
+}
+.station-active { animation: pulse-ring 1.6s ease-out infinite; }
+.trail-fill { transition: height 500ms ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .settle, .station-active { animation: none; }
+  .trail-fill { transition: none; }
+}
+
+.brief-prose { font-family: var(--font-fraunces), Georgia, serif; font-optical-sizing: auto; line-height: 1.6; }

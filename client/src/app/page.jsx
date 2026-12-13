@@ -1,69 +1,141 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
+import BriefView from "@/components/BriefView";
+import Closing from "@/components/Closing";
+import ErrorNotice from "@/components/ErrorNotice";
+import Method from "@/components/Method";
+import PlanApproval from "@/components/PlanApproval";
+import QuestionsPanel from "@/components/QuestionsPanel";
+import RequestForm from "@/components/RequestForm";
+import SiteHeader from "@/components/SiteHeader";
+import Trail from "@/components/Trail";
+import { useRun } from "@/hooks/useRun";
+import { useServer } from "@/hooks/useServer";
+
+function useStored(key, storage, fallback) {
+  const [value, setValue] = useState(fallback);
+  useEffect(() => {
+    let v = window[storage].getItem(key);
+    if (!v && fallback === null) {
+      v = crypto.randomUUID().replace(/-/g, "");
+      window[storage].setItem(key, v);
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (v) setValue(v);
+  }, [key, storage, fallback]);
+  const update = useCallback(
+    (v) => {
+      window[storage].setItem(key, v);
+      setValue(v);
+    },
+    [key, storage],
+  );
+  return [value, update];
+}
 
 export default function Home() {
+  const server = useServer();
+  const [userId] = useStored("scout-user-id", "localStorage", null);
+  const [passcode, setPasscode] = useStored("scout-passcode", "sessionStorage", "");
+  const { setBudget } = server;
+  const { state, start, answer, reset } = useRun({ userId, passcode, onFinished: setBudget });
+
+  const idle = state.phase === "idle";
+  const needsPasscode = server.health?.passcode_required;
+
+  const header = (
+    <SiteHeader
+      onHome={reset}
+      onDark={idle}
+      needsPasscode={needsPasscode}
+      passcode={passcode}
+      setPasscode={setPasscode}
+      budget={server.budget}
+    />
+  );
+
+  const notices = (
+    <>
+      {server.status === "waking" && (
+        <p role="status" className="mb-6 rounded-lg bg-medium-soft text-medium px-4 py-3">
+          The server is waking up. Free hosting sleeps when idle, so the first request can take up to a minute.
+        </p>
+      )}
+      {server.status === "down" && (
+        <p role="alert" className="mb-6 rounded-lg bg-low-soft text-low px-4 py-3">
+          The server could not be reached. Check that the API is running and try again.
+        </p>
+      )}
+    </>
+  );
+
+  if (idle) {
+    return (
+      <>
+        <section className="relative flex min-h-dvh min-h-[44rem] flex-col overflow-hidden">
+          <Image
+            src="/hero.jpg"
+            alt="A traveller rests on a mountainside with a laptop while a robin perches on a rock above a river valley"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(to top, rgba(10,8,5,0.96) 0%, rgba(10,8,5,0.8) 24%, rgba(10,8,5,0.35) 52%, rgba(10,8,5,0.05) 72%), linear-gradient(to bottom, rgba(10,8,5,0.35) 0%, rgba(10,8,5,0) 18%)",
+            }}
+          />
+          <div className="relative z-10 flex flex-1 flex-col px-6 pt-6 pb-10 sm:px-10 sm:pt-8 sm:pb-14">
+            {header}
+            <div className="mt-auto pt-24">
+              {notices}
+              <RequestForm onSubmit={start} disabled={!userId} />
+            </div>
+          </div>
+        </section>
+        <div className="bg-gradient-to-b from-[#eceffa] to-[#eceffa]">
+          <Method />
+        </div>
+        <Closing />
+      </>
+    );
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="relative min-h-dvh">
+      <div className="fixed inset-0 -z-10">
+        <Image src="/sky.jpg" alt="" fill priority sizes="100vw" className="object-cover" />
+        <div className="absolute inset-0 bg-white/25" />
+      </div>
+      <div className="mx-auto max-w-6xl px-5 sm:px-8 pt-6 pb-20">
+        {header}
+        <div className="mt-8">{notices}</div>
+        <div className="grid gap-6 lg:grid-cols-[17rem_1fr] items-start">
+          <aside className="glass rounded-3xl p-6 lg:sticky lg:top-6">
+            <Trail events={state.events} phase={state.phase} />
+          </aside>
+          <main aria-live="polite" className="glass rounded-3xl p-6 sm:p-10 min-w-0">
+            {state.phase === "running" && !state.result && (
+              <p className="font-display text-2xl text-slate">
+                Scouting {state.request.role} in {state.request.location}. This takes under a minute.
+              </p>
+            )}
+            {state.phase === "clarify" && (
+              <QuestionsPanel key={state.pause.round} pause={state.pause} onSubmit={answer} />
+            )}
+            {state.phase === "plan" && (
+              <PlanApproval key={state.pause.round} pause={state.pause} onDecide={answer} />
+            )}
+            {state.result && <BriefView result={state.result} onReset={reset} />}
+            {state.phase === "error" && <ErrorNotice error={state.error} onReset={reset} />}
+          </main>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </div>
     </div>
   );
 }
