@@ -1,0 +1,119 @@
+{
+  "summary": "Bangalore’s Data Analyst market is competitive, with 42 relevant postings from 37 employers. Of those postings, 41 appeared in the last 30 days.",
+  "insights": [
+    {
+      "text": "The job board reported 62 matches, of which 42 were relevant to the role.",
+      "basis": "demand",
+      "confidence": "High",
+      "n_postings": 42,
+      "confidence_reason": "42 relevant postings, above the 30-posting threshold",
+      "example_posting_ids": []
+    },
+    {
+      "text": "The median posting age was 10.3 days, and 15 postings appeared in the last 7 days.",
+      "basis": "recency",
+      "confidence": "High",
+      "n_postings": 42,
+      "confidence_reason": "42 relevant postings, above the 30-posting threshold",
+      "example_posting_ids": []
+    },
+    {
+      "text": "Eurofins GSC IT DC posted the most openings, with 3 postings representing 7% of relevant listings.",
+      "basis": "employers",
+      "confidence": "High",
+      "n_postings": 42,
+      "confidence_reason": "42 relevant postings, above the 30-posting threshold",
+      "example_posting_ids": []
+    },
+    {
+      "text": "Among postings that disclosed pay, the median was ₹1,275,000 (12.8 lakh) per year.",
+      "basis": "salary",
+      "confidence": "Low",
+      "n_postings": 4,
+      "confidence_reason": "only 4 postings with usable salary, below 10",
+      "example_posting_ids": []
+    },
+    {
+      "text": "Only 4 postings (10%) disclosed pay, which limits how reliably the reported figures represent the broader market.",
+      "basis": "disclosure",
+      "confidence": "High",
+      "n_postings": 42,
+      "confidence_reason": "42 relevant postings, above the 30-posting threshold",
+      "example_posting_ids": []
+    },
+    {
+      "text": "SQL was the most frequently listed skill, appearing in 3 postings, while only 10 postings named any skills.",
+      "basis": "skills",
+      "confidence": "Medium",
+      "n_postings": 10,
+      "confidence_reason": "10 postings naming skills, between 10 and 29",
+      "example_posting_ids": [
+        "5983734064",
+        "5996767200",
+        "6000805227"
+      ]
+    }
+  ],
+  "recommendations": {
+    "suggested_title": "Data Analyst",
+    "salary_band": {
+      "low": 975000.0,
+      "median": 1275000.0,
+      "high": 1487500.0,
+      "currency": "INR",
+      "period": "year",
+      "confidence": "Low",
+      "n_postings": 4
+    },
+    "top_skills": [
+      "SQL",
+      "Data Analysis",
+      "Data modeling",
+      "Power BI"
+    ]
+  },
+  "hiring_outlook": {
+    "label": "Competitive",
+    "reason": "The outlook is Competitive because 37 employers advertised across 42 relevant postings and 98% of dated postings appeared in the last 30 days.",
+    "confidence": "High",
+    "signals": {
+      "volume": "62 matching postings in the search window (0/2)",
+      "competition": "37 distinct employers across 42 postings (2/2)",
+      "requirements": "0 skills required by 25%+ of postings (0/2)",
+      "freshness": "98% of dated postings are from the last 30 days (2/2)"
+    }
+  },
+  "run_notes": {
+    "request": {
+      "role": "Data Analyst",
+      "location": "Bangalore",
+      "seniority": null,
+      "remote": null,
+      "currency": null
+    },
+    "questions_and_answers": [],
+    "plan": {
+      "title_variants": [
+        "Data Analyst"
+      ],
+      "country": "in",
+      "location": "Bangalore",
+      "max_days_old": 30,
+      "target_postings": 100,
+      "notes": "Searching for Data Analyst roles in Bangalore, with no restriction on remote or on-site work."
+    },
+    "postings_fetched": 62,
+    "postings_analysed": 42,
+    "duplicates_removed": 1,
+    "broaden_retries_used": 0,
+    "assumptions": [
+      "Salaries are annual, in INR, using the midpoint of each posting's range.",
+      "Skills are read from the short description snippets (about 500 characters) the jobs API returns, so skill counts are a lower bound."
+    ],
+    "warnings": [],
+    "models_used": [
+      "gpt-6-luna",
+      "gpt-6.2-sol"
+    ]
+  }
+}

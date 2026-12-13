@@ -1,0 +1,44 @@
+{
+  "pauses": [
+    {
+      "type": "clarify",
+      "round": 1,
+      "questions": [
+        "What type of engineer? For example, software, civil, mechanical, or electrical?",
+        "Do you mean a specific Texas city, or anywhere in Texas? Examples: Austin or statewide."
+      ],
+      "ambiguities": [
+        "The engineering discipline is unspecified.",
+        "Texas could mean a particular city or the state broadly."
+      ],
+      "default_if_unanswered": "Assume Software Engineer and statewide Texas."
+    },
+    {
+      "type": "approve_plan",
+      "round": 1,
+      "plan": {
+        "title_variants": [
+          "Software Engineer",
+          "Software Developer"
+        ],
+        "country": "us",
+        "location": "Austin",
+        "max_days_old": 30,
+        "target_postings": 100,
+        "notes": "Search Austin-area postings for software engineering roles; remote arrangements are unrestricted."
+      }
+    }
+  ],
+  "questions_and_answers": [
+    {
+      "question": "What type of engineer? For example, software, civil, mechanical, or electrical?",
+      "answer": "Software Engineer",
+      "round": 1
+    },
+    {
+      "question": "Do you mean a specific Texas city, or anywhere in Texas? Examples: Austin or statewide.",
+      "answer": "Austin, Texas",
+      "round": 1
+    }
+  ]
+}

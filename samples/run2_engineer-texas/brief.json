@@ -1,0 +1,137 @@
+{
+  "summary": "In Austin, Texas, 37 employers accounted for 81 relevant Software Engineer postings, all posted in the past 7 days. Oracle and Visa had the most postings, and Oracle Cloud Infrastructure was the most frequently named skill.",
+  "insights": [
+    {
+      "text": "The job board reported 412 matches, of which 81 were identified as relevant to the role.",
+      "basis": "demand",
+      "confidence": "High",
+      "n_postings": 81,
+      "confidence_reason": "81 relevant postings, above the 30-posting threshold",
+      "example_posting_ids": []
+    },
+    {
+      "text": "The median age of a relevant posting was 2.3 days.",
+      "basis": "recency",
+      "confidence": "High",
+      "n_postings": 81,
+      "confidence_reason": "81 relevant postings, above the 30-posting threshold",
+      "example_posting_ids": []
+    },
+    {
+      "text": "Oracle led with 14 postings, followed by Visa with 12 and Cisco with 5.",
+      "basis": "employers",
+      "confidence": "High",
+      "n_postings": 81,
+      "confidence_reason": "81 relevant postings, above the 30-posting threshold",
+      "example_posting_ids": []
+    },
+    {
+      "text": "Among the 23 postings used for pay statistics, median pay was $170,950 per year, with the middle 50% ranging from $148,025 to $189,500 per year.",
+      "basis": "salary",
+      "confidence": "Medium",
+      "n_postings": 23,
+      "confidence_reason": "23 postings with usable salary, between 10 and 29",
+      "example_posting_ids": []
+    },
+    {
+      "text": "Only 31% of relevant postings disclosed pay, which limits how well the reported figures represent the broader market.",
+      "basis": "disclosure",
+      "confidence": "High",
+      "n_postings": 81,
+      "confidence_reason": "81 relevant postings, above the 30-posting threshold",
+      "example_posting_ids": []
+    },
+    {
+      "text": "Of the 30 postings that named skills, 6 listed Oracle Cloud Infrastructure and 3 listed AI tools.",
+      "basis": "skills",
+      "confidence": "High",
+      "n_postings": 30,
+      "confidence_reason": "30 postings naming skills, above the 30-posting threshold",
+      "example_posting_ids": [
+        "6000390924",
+        "6001140569",
+        "6001449624",
+        "6001449944",
+        "6002443309"
+      ]
+    }
+  ],
+  "recommendations": {
+    "suggested_title": "Software Engineer",
+    "salary_band": {
+      "low": 148025.0,
+      "median": 170950.0,
+      "high": 189500.0,
+      "currency": "USD",
+      "period": "year",
+      "confidence": "Medium",
+      "n_postings": 23
+    },
+    "top_skills": [
+      "Oracle Cloud Infrastructure",
+      "AI tools",
+      ".NET",
+      "AWS",
+      "C#",
+      "Cloud Development"
+    ]
+  },
+  "hiring_outlook": {
+    "label": "Competitive",
+    "reason": "The outlook is Competitive because the job board reported 412 matches, 37 employers posted relevant roles, and all dated postings were from the last 30 days.",
+    "confidence": "High",
+    "signals": {
+      "volume": "412 matching postings in the search window (1/2)",
+      "competition": "37 distinct employers across 81 postings (1/2)",
+      "requirements": "0 skills required by 25%+ of postings (0/2)",
+      "freshness": "100% of dated postings are from the last 30 days (2/2)"
+    }
+  },
+  "run_notes": {
+    "request": {
+      "role": "Software Engineer",
+      "location": "Austin, Texas",
+      "seniority": null,
+      "remote": null,
+      "currency": null
+    },
+    "questions_and_answers": [
+      {
+        "question": "What type of engineer? For example, software, civil, mechanical, or electrical?",
+        "answer": "Software Engineer",
+        "round": 1
+      },
+      {
+        "question": "Do you mean a specific Texas city, or anywhere in Texas? Examples: Austin or statewide.",
+        "answer": "Austin, Texas",
+        "round": 1
+      }
+    ],
+    "plan": {
+      "title_variants": [
+        "Software Engineer",
+        "Software Developer"
+      ],
+      "country": "us",
+      "location": "Austin",
+      "max_days_old": 30,
+      "target_postings": 100,
+      "notes": "Search Austin-area postings for software engineering roles; remote arrangements are unrestricted."
+    },
+    "postings_fetched": 100,
+    "postings_analysed": 81,
+    "duplicates_removed": 6,
+    "broaden_retries_used": 0,
+    "assumptions": [
+      "Salaries are annual, in USD, using the midpoint of each posting's range.",
+      "56 posting(s) carried provider-estimated pay, which is not a real disclosure, so they were excluded.",
+      "2 implausible or outlying value(s) were dropped.",
+      "Skills are read from the short description snippets (about 500 characters) the jobs API returns, so skill counts are a lower bound."
+    ],
+    "warnings": [],
+    "models_used": [
+      "gpt-6-luna",
+      "gpt-6.2-sol"
+    ]
+  }
+}

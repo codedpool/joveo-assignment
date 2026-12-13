@@ -1,0 +1,19 @@
+{
+  "pauses": [
+    {
+      "type": "approve_plan",
+      "round": 1,
+      "plan": {
+        "title_variants": [
+          "Data Analyst"
+        ],
+        "country": "in",
+        "location": "Bangalore",
+        "max_days_old": 30,
+        "target_postings": 100,
+        "notes": "Searching for Data Analyst roles in Bangalore, with no restriction on remote or on-site work."
+      }
+    }
+  ],
+  "questions_and_answers": []
+}
