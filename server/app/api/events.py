@@ -68,7 +68,11 @@ async def stream_run(
         brief = state["brief"]
         yield _evt(
             "brief",
-            {"brief": brief.model_dump(mode="json"), "markdown": state["brief_markdown"]},
+            {
+                "brief": brief.model_dump(mode="json"),
+                "markdown": state["brief_markdown"],
+                "stats": state["stats"].model_dump(mode="json"),
+            },
         )
         yield _evt("done", {"thread_id": thread_id, "budget": budget_snapshot(runtime)})
     except LLMBudgetExceeded as e:

@@ -65,6 +65,8 @@ async def test_clear_request_streams_progress_then_the_brief(make_client):
     brief = dict(events)["brief"]
     assert brief["brief"]["recommendations"]["suggested_title"] == "Data Analyst"
     assert "# Talent market brief" in brief["markdown"]
+    assert brief["stats"]["demand"]["n_postings"] == 60
+    assert brief["stats"]["skills"]["top_skills"][0]["skill"] == "SQL"
     assert "adzuna" in dict(events)["done"]["budget"]
 
 

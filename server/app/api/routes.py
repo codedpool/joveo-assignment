@@ -89,6 +89,7 @@ async def run_state(thread_id: str, runtime: Runtime = Depends(get_runtime)) -> 
     snap = await _snapshot(runtime, thread_id)
     pending = _pending(snap)
     brief = snap.values.get("brief")
+    stats = snap.values.get("stats")
     status = "paused" if pending else "done" if brief else "running"
     return {
         "thread_id": thread_id,
@@ -96,6 +97,7 @@ async def run_state(thread_id: str, runtime: Runtime = Depends(get_runtime)) -> 
         "interrupt": {"thread_id": thread_id, **pending} if pending else None,
         "brief": brief.model_dump(mode="json") if brief else None,
         "markdown": snap.values.get("brief_markdown"),
+        "stats": stats.model_dump(mode="json") if stats else None,
     }
 
 
