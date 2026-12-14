@@ -12,6 +12,7 @@ import PlanApproval from "@/components/PlanApproval";
 import RecentBriefs from "@/components/RecentBriefs";
 import QuestionsPanel from "@/components/QuestionsPanel";
 import RequestForm from "@/components/RequestForm";
+import ServerToast from "@/components/ServerToast";
 import SiteHeader from "@/components/SiteHeader";
 import Trail from "@/components/Trail";
 import { useGraph } from "@/hooks/useGraph";
@@ -75,24 +76,10 @@ export default function Home() {
     />
   );
 
-  const notices = (
-    <>
-      {server.status === "waking" && (
-        <p role="status" className="mb-6 rounded-lg bg-medium-soft text-medium px-4 py-3">
-          The server is waking up. Free hosting sleeps when idle, so the first request can take up to a minute.
-        </p>
-      )}
-      {server.status === "down" && (
-        <p role="alert" className="mb-6 rounded-lg bg-low-soft text-low px-4 py-3">
-          The server could not be reached. Check that the API is running and try again.
-        </p>
-      )}
-    </>
-  );
-
   if (idle) {
     return (
       <>
+        <ServerToast server={server} />
         <section className="relative flex min-h-dvh min-h-[44rem] flex-col overflow-hidden">
           <Image
             src="/hero.jpg"
@@ -112,8 +99,7 @@ export default function Home() {
           <div className="relative z-10 flex flex-1 flex-col px-6 pt-6 pb-10 sm:px-10 sm:pt-8 sm:pb-14">
             {header}
             <div className="mt-auto pt-24">
-              {notices}
-              <RequestForm onSubmit={start} disabled={!userId} />
+              <RequestForm onSubmit={start} disabled={!userId} serverReady={server.status === "ok"} />
             </div>
           </div>
         </section>
@@ -128,13 +114,13 @@ export default function Home() {
 
   return (
     <div className="relative min-h-dvh">
+      <ServerToast server={server} />
       <div className="fixed inset-0 -z-10">
         <Image src="/sky.jpg" alt="" fill priority sizes="100vw" className="object-cover" />
         <div className="absolute inset-0 bg-white/25" />
       </div>
       <div className="mx-auto max-w-6xl px-5 sm:px-8 pt-6 pb-20">
         {header}
-        <div className="mt-8">{notices}</div>
         <div className="mb-3 flex justify-end">
           <button
             onClick={() => setShowGraph((v) => !v)}

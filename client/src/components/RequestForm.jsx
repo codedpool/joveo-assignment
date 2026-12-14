@@ -11,14 +11,14 @@ const underline =
   "bg-transparent border-b-2 border-white/45 focus:border-[#ff8552] outline-none focus-visible:outline-none px-1 text-[#f8f4e8] placeholder:text-white/45 transition-colors";
 
 /** The first screen: a sentence to complete, with the optional details tucked away. */
-export default function RequestForm({ onSubmit, disabled }) {
+export default function RequestForm({ onSubmit, disabled, serverReady = true }) {
   const [role, setRole] = useState("");
   const [location, setLocation] = useState("");
   const [seniority, setSeniority] = useState("");
   const [remote, setRemote] = useState("any");
   const [currency, setCurrency] = useState("");
   const [details, setDetails] = useState("");
-  const ready = role.trim() && location.trim() && !disabled;
+  const ready = role.trim() && location.trim() && !disabled && serverReady;
 
   function submit(e) {
     e.preventDefault();
@@ -98,7 +98,7 @@ export default function RequestForm({ onSubmit, disabled }) {
           disabled={!ready}
           className="rounded-md bg-[#ee5a2c] text-white px-6 py-3 text-base font-medium shadow-[0_12px_30px_-10px_rgba(0,0,0,0.5)] disabled:opacity-50 hover:bg-[#ff6b3d] transition-colors"
         >
-          Scout this market
+          {serverReady ? "Scout this market" : "Waiting for the server"}
         </button>
         <span className="text-[#e7e1d2]">or try</span>
         {EXAMPLES.map((ex) => (

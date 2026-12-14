@@ -75,7 +75,18 @@ export async function getJson(path, passcode) {
   return response.json();
 }
 
-export const getHealth = () => getJson("/api/health");
+/** A sleeping free-tier host can hang or answer with a proxy error, so each try has a deadline. */
+export async function getHealth(timeoutMs = 8000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(`${API_URL}/api/health`, { signal: controller.signal });
+    await ensureOk(response);
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
 export const getBudget = () => getJson("/api/budget");
 
 export const getRun = (threadId) => getJson(`/api/runs/${threadId}`);

@@ -148,7 +148,7 @@ Each folder has `brief.json`, `brief.md` and `questions.json` (every pause shown
 - **Backend (Render):** `render.yaml` at the repo root defines the web service (root `server`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`). Set the secrets in the dashboard, set `JOBS_MODE=live`, `CLIENT_ORIGIN` to the Vercel URL, and **always set `DEMO_PASSCODE`** so strangers cannot spend the API budgets. Set `ADZUNA_CALLS_ALREADY_USED` and `LLM_SPEND_ALREADY_USED_USD` to what has already been spent, because the counter files do not survive a restart, and also set a monthly spend limit on the OpenAI project itself, which is the one cap that no server restart can reset.
 - **Frontend (Vercel):** import the repo, set the root directory to `client`, and set `NEXT_PUBLIC_API_URL` to the Render URL.
 
-Free Render instances sleep when idle, so the first request can take up to a minute. The client shows a "server is waking up" notice while it waits.
+Free Render instances sleep when idle, so the first request can take up to a minute. Opening the site is itself the wake-up call: the client pings `/api/health` on load and keeps retrying every few seconds. After two quiet seconds it shows a toast explaining that the demo runs on a free instance that is starting up (with a running timer), keeps the request form usable but locks the button ("Waiting for the server"), then confirms "The server is ready" and unlocks. If the server has not answered after four minutes it offers a retry, and it tries again when the tab regains focus.
 
 ## Known limitations
 
