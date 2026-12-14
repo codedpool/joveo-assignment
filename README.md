@@ -7,7 +7,9 @@ A human-in-the-loop agent that turns a hiring request ("Data Analyst, Bangalore"
 | **Live demo** | https://joveo-assignment-sage.vercel.app |
 | **API** (Render) | https://talent-scout-api-0h5h.onrender.com ([health check](https://talent-scout-api-0h5h.onrender.com/api/health)) |
 | **Repository** | https://github.com/codedpool/joveo-assignment |
-| **Demo walkthrough** (3 min) | https://youtu.be/13FY6iWhkFE |
+| **Demo walkthrough** (3 min) | https://youtu.be/13FY6iWhkFE (also playing below) |
+
+https://github.com/user-attachments/assets/0b666463-f6a4-440a-880d-ed1513b30b18
 
 The API runs on a free Render instance that sleeps when idle, so the first visit takes about a minute to wake it; the page explains this while it waits. A passcode is required, to protect the API budget, and is given with the submission, either to type into the box at the top or as a link ending in `/?code=...`, which fills it in and then removes it from the address bar.
 
