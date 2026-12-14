@@ -263,3 +263,15 @@ async def test_an_off_topic_request_is_declined_with_a_clear_message_and_nothing
     assert "hiring market" in events[-1][1]["message"]
     assert "brief" not in names(events) and "interrupt" not in names(events)
     assert jobs.calls == [] if hasattr(jobs, "calls") else True
+
+
+async def test_a_country_the_job_data_does_not_cover_is_declined_not_searched_elsewhere(
+    make_client,
+):
+    uncovered = ClarityAssessment(is_clear=True, unsupported_place="Nigeria")
+    async with make_client(chat(clarity=uncovered), FakeJobs(make_postings(60))) as client:
+        r = await client.post("/api/runs", json={**BODY, "location": "Lagos, Nigeria"})
+    events = parse_sse(r.text)
+    assert events[-1][0] == "error" and events[-1][1]["code"] == "out_of_scope"
+    assert "Nigeria" in events[-1][1]["message"] and "India" in events[-1][1]["message"]
+    assert "brief" not in names(events)

@@ -42,6 +42,11 @@ class ClarityAssessment(BaseModel):
         description="False when the text is not a hiring request: not a job or occupation, not "
         "a place, a general question, or instructions aimed at the assistant",
     )
+    unsupported_place: str = Field(
+        default="",
+        description="Name of the country when the location is clearly in one the job data does "
+        "not cover; empty otherwise",
+    )
     out_of_scope_reason: str = Field(
         default="", description="One plain sentence telling the user what this tool can do instead"
     )

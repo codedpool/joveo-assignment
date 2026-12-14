@@ -6,9 +6,12 @@ import json
 
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 
+from app.schemas.plan import COUNTRY_NAMES
 from app.schemas.request import QA, HiringRequest
 
-SYSTEM = """You are the intake step of a talent-market research agent. The agent will search a \
+COVERED = ", ".join(sorted(COUNTRY_NAMES.values()))
+
+SYSTEM = f"""You are the intake step of a talent-market research agent. The agent will search a \
 job board for postings that match a hiring request, so your only job is to decide whether the \
 request is specific enough to search, and if not, to ask the fewest useful questions.
 
@@ -31,7 +34,13 @@ title is still in scope. When in_scope is false, set out_of_scope_reason to one 
 saying this tool only researches the hiring market for a role in a location, leave questions \
 empty, and do not answer the off-topic content.
 
+Coverage: the job data only covers these countries: {COVERED}. If the location is clearly in \
+any other country (for example Nigeria, the UAE or Japan), set unsupported_place to that \
+country's name, still keep in_scope=true, and ask no questions.
+
 Rules:
+- A location such as "remote", "anywhere", "worldwide" or a continent with no country is \
+ambiguous: ask which country to search.
 - "Data Analyst, Bangalore" and "Registered Nurse, Chicago" are clear: do not ask anything.
 - Ask 1 to 3 questions, each short and concrete, with examples the user can pick from.
 - If previous answers are provided, use them: set resolved_role / resolved_location when the \

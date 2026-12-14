@@ -6,6 +6,7 @@ from app.core.errors import OutOfScope
 from app.graph.deps import Deps
 from app.graph.state import AgentState
 from app.prompts.clarity import build_messages
+from app.schemas.plan import COUNTRY_NAMES
 from app.schemas.request import ClarityAssessment
 from app.services.structured import StructuredOutputError, ainvoke_structured
 
@@ -37,6 +38,13 @@ def make_assess_clarity(deps: Deps):
             raise OutOfScope(
                 clarity.out_of_scope_reason
                 or "This tool only researches the hiring market for a role in a location."
+            )
+
+        if clarity.unsupported_place:
+            raise OutOfScope(
+                f"The job data does not cover {clarity.unsupported_place}. Supported countries: "
+                + ", ".join(sorted(COUNTRY_NAMES.values()))
+                + "."
             )
 
         resolved = {}

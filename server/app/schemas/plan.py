@@ -15,6 +15,15 @@ COUNTRY_CURRENCY: dict[str, str] = {
 }  # fmt: skip
 
 
+COUNTRY_NAMES: dict[str, str] = {
+    "gb": "United Kingdom", "us": "United States", "in": "India", "au": "Australia",
+    "ca": "Canada", "de": "Germany", "fr": "France", "nl": "Netherlands", "at": "Austria",
+    "be": "Belgium", "es": "Spain", "it": "Italy", "pl": "Poland", "br": "Brazil",
+    "mx": "Mexico", "nz": "New Zealand", "sg": "Singapore", "za": "South Africa",
+    "ch": "Switzerland",
+}  # fmt: skip
+
+
 class SearchPlan(BaseModel):
     """How the agent intends to search. Created by the planner, editable by the user."""
 
