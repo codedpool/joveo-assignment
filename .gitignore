@@ -20,3 +20,4 @@ server/.cache/
 
 # screen recordings and their tooling
 recordings/
+*.mp4
