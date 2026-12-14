@@ -11,7 +11,7 @@ from langgraph.types import Command
 from sse_starlette.sse import EventSourceResponse
 
 from app.api.events import _evt, budget_snapshot, stream_run
-from app.api.security import RateLimiter, check_passcode
+from app.api.security import RateLimiter, RunGate, check_passcode, client_key
 from app.core.runtime import Runtime
 from app.schemas.api import ResumeRequest, RunRequest
 from app.schemas.prefs import UserPrefs
@@ -28,7 +28,7 @@ def guard(request: Request, runtime: Runtime = Depends(get_runtime)) -> None:
     """Passcode check plus rate limit for anything that can start spending money."""
     check_passcode(request, runtime.settings)
     limiter: RateLimiter = request.app.state.limiter
-    limiter.check(request.client.host if request.client else "unknown")
+    limiter.check(client_key(request, runtime.settings.trusted_proxy_hops))
 
 
 @router.get("/health")
@@ -60,18 +60,34 @@ async def budget(runtime: Runtime = Depends(get_runtime)) -> dict[str, Any]:
     return budget_snapshot(runtime)
 
 
+def _gated(gate: RunGate, stream):
+    """Hold a run slot while a run streams, and give it back however the stream ends."""
+
+    async def inner():
+        try:
+            async for event in stream:
+                yield event
+        finally:
+            gate.release()
+
+    return inner()
+
+
 @router.post("/runs", dependencies=[Depends(guard)])
-async def start_run(body: RunRequest, runtime: Runtime = Depends(get_runtime)):
+async def start_run(request: Request, body: RunRequest, runtime: Runtime = Depends(get_runtime)):
+    request.app.state.run_limiter.check(client_key(request, runtime.settings.trusted_proxy_hops))
+    gate: RunGate = request.app.state.gate
+    gate.acquire()
     thread_id = uuid.uuid4().hex
-    request = HiringRequest(**body.model_dump(exclude={"user_id"}))
-    payload = {"request": request, "user_id": body.user_id}
+    hiring = HiringRequest(**body.model_dump(exclude={"user_id"}))
+    payload = {"request": hiring, "user_id": body.user_id}
 
     async def events():
         yield _evt("run", {"thread_id": thread_id})
         async for event in stream_run(runtime, payload, thread_id):
             yield event
 
-    return EventSourceResponse(events(), ping=15)
+    return EventSourceResponse(_gated(gate, events()), ping=15)
 
 
 async def _snapshot(runtime: Runtime, thread_id: str):
@@ -89,11 +105,16 @@ def _pending(snap) -> dict[str, Any] | None:
 
 
 @router.post("/runs/{thread_id}/resume", dependencies=[Depends(guard)])
-async def resume_run(thread_id: str, body: ResumeRequest, runtime: Runtime = Depends(get_runtime)):
+async def resume_run(
+    request: Request, thread_id: str, body: ResumeRequest, runtime: Runtime = Depends(get_runtime)
+):
     snap = await _snapshot(runtime, thread_id)
     if _pending(snap) is None:
         raise HTTPException(status_code=409, detail="This run is not waiting for input.")
-    return EventSourceResponse(stream_run(runtime, Command(resume=body.value), thread_id), ping=15)
+    gate: RunGate = request.app.state.gate
+    gate.acquire()
+    stream = stream_run(runtime, Command(resume=body.value), thread_id)
+    return EventSourceResponse(_gated(gate, stream), ping=15)
 
 
 @router.get("/runs/{thread_id}")

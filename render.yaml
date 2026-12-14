@@ -30,6 +30,10 @@ services:
         value: gpt-6.2-sol
       - key: MODEL_FALLBACK
         value: gpt-6.1-terra
+      - key: LLM_SPEND_ALREADY_USED_USD
+        sync: false
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"
       - key: LLM_HARD_CAP_USD
         value: "1.60"
       - key: ADZUNA_HARD_CAP

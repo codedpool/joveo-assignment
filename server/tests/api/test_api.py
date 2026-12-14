@@ -209,3 +209,38 @@ async def test_graph_endpoint_describes_the_compiled_graph(make_client):
     assert edges[("check_enough", "broaden_search")] is True  # enough postings? decision
     assert edges[("check_enough", "analyze_batch")] is True  # Send fan-out
     assert edges[("clarify", "assess_clarity")] is False
+
+
+async def test_oversized_fields_and_bodies_are_refused_before_any_model_call(make_client):
+    async with make_client(chat(), FakeJobs()) as client:
+        long_details = await client.post("/api/runs", json={**BODY, "details": "x" * 501})
+        assert long_details.status_code == 422
+        huge = await client.post("/api/runs", json={**BODY, "details": "x" * 20_000})
+        assert huge.status_code == 413
+        assert huge.json()["error"]["code"] == "too_large"
+
+
+async def test_long_answers_to_a_pause_are_refused(make_client):
+    async with make_client(chat(), FakeJobs()) as client:
+        r = await client.post("/api/runs/nope/resume", json={"value": ["x" * 3000]})
+    assert r.status_code == 422
+
+
+async def test_each_client_gets_a_small_hourly_allowance_of_runs(make_client):
+    async with make_client(
+        chat(), FakeJobs(make_postings(60)), max_runs_per_client_per_hour=2
+    ) as client:
+        codes = [(await client.post("/api/runs", json=BODY)).status_code for _ in range(3)]
+    assert codes == [200, 200, 429]
+
+
+async def test_runs_are_refused_while_the_agent_is_at_capacity(make_client):
+    async with make_client(chat(), FakeJobs(), max_concurrent_runs=0) as client:
+        r = await client.post("/api/runs", json=BODY)
+    assert r.status_code == 429 and "busy" in r.json()["error"]["message"]
+
+
+async def test_a_finished_run_gives_its_slot_back(make_client):
+    async with make_client(chat(), FakeJobs(make_postings(60)), max_concurrent_runs=1) as client:
+        codes = [(await client.post("/api/runs", json=BODY)).status_code for _ in range(2)]
+    assert codes == [200, 200]

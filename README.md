@@ -85,11 +85,14 @@ cd ../client && npm run lint && npm run build
 | `OPENAI_API_KEY` | OpenAI key |
 | `MODEL_FAST`, `MODEL_STRONG`, `MODEL_FALLBACK` | Extraction and clarity checks / planning, tool calls and the brief / retry model |
 | `LLM_HARD_CAP_USD` | Estimated spend at which all model calls stop |
+| `LLM_SPEND_ALREADY_USED_USD` | Seeds the spend counter on hosts with an ephemeral disk |
 | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Jobs API credentials |
 | `JOBS_MODE` | `live` may call Adzuna (the disk cache is always checked first); `cache_only` never touches the network |
 | `ADZUNA_HARD_CAP`, `MAX_CALLS_PER_RUN` | Lifetime and per-run limits on real API calls |
 | `ADZUNA_CALLS_ALREADY_USED` | Seeds the call counter on hosts with an ephemeral disk |
 | `CLIENT_ORIGIN` | Allowed CORS origin |
+| `RATE_LIMIT_PER_MINUTE`, `MAX_RUNS_PER_CLIENT_PER_HOUR`, `MAX_CONCURRENT_RUNS` | Per-visitor request and run allowances, and how many runs may execute at once |
+| `TRUSTED_PROXY_HOPS` | Reverse proxies in front of the API (1 on Render), so limits apply per visitor and not to the proxy |
 | `DEMO_PASSCODE` | When set, the API requires it in the `X-Demo-Passcode` header (use on any public deploy) |
 
 Model choice, measured costs and the spend tracker are in [docs/MODELS_AND_COST.md](docs/MODELS_AND_COST.md).
@@ -124,7 +127,7 @@ Each folder has `brief.json`, `brief.md` and `questions.json` (every pause shown
 
 ## Deployment
 
-- **Backend (Render):** `render.yaml` at the repo root defines the web service (root `server`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`). Set the secrets in the dashboard, set `JOBS_MODE=live`, `CLIENT_ORIGIN` to the Vercel URL, and **always set `DEMO_PASSCODE`** so strangers cannot spend the API budgets. Set `ADZUNA_CALLS_ALREADY_USED` to the number of calls already spent, because the counter file does not survive a restart.
+- **Backend (Render):** `render.yaml` at the repo root defines the web service (root `server`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`). Set the secrets in the dashboard, set `JOBS_MODE=live`, `CLIENT_ORIGIN` to the Vercel URL, and **always set `DEMO_PASSCODE`** so strangers cannot spend the API budgets. Set `ADZUNA_CALLS_ALREADY_USED` and `LLM_SPEND_ALREADY_USED_USD` to what has already been spent, because the counter files do not survive a restart, and also set a monthly spend limit on the OpenAI project itself, which is the one cap that no server restart can reset.
 - **Frontend (Vercel):** import the repo, set the root directory to `client`, and set `NEXT_PUBLIC_API_URL` to the Render URL.
 
 Free Render instances sleep when idle, so the first request can take up to a minute. The client shows a "server is waking up" notice while it waits.

@@ -120,4 +120,4 @@ Job API access has three layers: a disk cache keyed by request hash (always chec
 | `GET /api/graph` | The compiled graph's real nodes and edges; the UI draws them on the `/graph` page and live during a run |
 | `GET /api/budget`, `GET /api/health` | Usage counters and server status |
 
-Errors use one envelope: `{"error": {"code": "...", "message": "..."}}`. The two POST endpoints honour `DEMO_PASSCODE` and a per-client rate limit.
+Errors use one envelope: `{"error": {"code": "...", "message": "..."}}`. The two POST endpoints honour `DEMO_PASSCODE`, a per-visitor rate limit, an hourly allowance of runs per visitor and a cap on runs executing at once. Request bodies and every free-text field have length limits, so one request cannot carry a large prompt. Together with the spend cap and the job API call budget, a stranger with the URL can cost at most the remaining budget, and only with the passcode.

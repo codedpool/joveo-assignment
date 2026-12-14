@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.routes import router
-from app.api.security import RateLimiter
+from app.api.security import RateLimiter, RunGate
 from app.core.config import get_settings
 from app.core.runtime import Runtime, build_runtime
 
@@ -19,6 +19,8 @@ def create_app(runtime: Runtime | None = None) -> FastAPI:
     def attach(app: FastAPI, rt: Runtime) -> None:
         app.state.runtime = rt
         app.state.limiter = RateLimiter(rt.settings.rate_limit_per_minute)
+        app.state.run_limiter = RateLimiter(rt.settings.max_runs_per_client_per_hour, 3600.0)
+        app.state.gate = RunGate(rt.settings.max_concurrent_runs)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -37,6 +39,24 @@ def create_app(runtime: Runtime | None = None) -> FastAPI:
         allow_headers=["*"],
     )
     app.include_router(router)
+
+    @app.middleware("http")
+    async def limit_body(request: Request, call_next):
+        """Refuse oversized request bodies before they are parsed or sent to a model."""
+        if request.method == "POST":
+            limit = get_settings().max_body_bytes
+            rt = getattr(request.app.state, "runtime", None)
+            if rt is not None:
+                limit = rt.settings.max_body_bytes
+            size = request.headers.get("content-length")
+            if size is None or not size.isdigit() or int(size) > limit:
+                return JSONResponse(
+                    status_code=413,
+                    content={
+                        "error": {"code": "too_large", "message": "Request body is too large."}
+                    },
+                )
+        return await call_next(request)
 
     def envelope(status: int, code: str, message: str) -> JSONResponse:
         return JSONResponse(

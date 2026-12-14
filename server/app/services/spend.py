@@ -20,11 +20,14 @@ from app.core.pricing import cost_usd
 
 
 class SpendTracker:
-    def __init__(self, path: Path, hard_cap_usd: float) -> None:
+    def __init__(self, path: Path, hard_cap_usd: float, already_used_usd: float = 0.0) -> None:
         self._path = path
         self._cap = hard_cap_usd
         self._lock = threading.Lock()
         self._state = self._load()
+        # Never start below the seed: a wiped disk must not hand back a spent budget.
+        if self._state["total_usd"] < already_used_usd:
+            self._state["total_usd"] = already_used_usd
 
     # --- persistence -------------------------------------------------------------------
     def _load(self) -> dict[str, Any]:

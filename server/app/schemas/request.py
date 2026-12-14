@@ -12,12 +12,18 @@ Remote = Literal["remote", "on_site", "hybrid", "any"]
 class HiringRequest(BaseModel):
     """What the user asked for. Only `role` and `location` are required."""
 
-    role: str = Field(min_length=1, description="Job title or role, e.g. 'Data Analyst'")
-    location: str = Field(min_length=1, description="City, state or country")
-    seniority: str | None = Field(default=None, description="e.g. junior, senior, lead")
+    role: str = Field(
+        min_length=1, max_length=100, description="Job title or role, e.g. 'Data Analyst'"
+    )
+    location: str = Field(min_length=1, max_length=100, description="City, state or country")
+    seniority: str | None = Field(
+        default=None, max_length=40, description="e.g. junior, senior, lead"
+    )
     remote: Remote = "any"
-    currency: str | None = Field(default=None, description="ISO code, e.g. INR, USD")
-    details: str | None = Field(default=None, description="Any other free-text requirements")
+    currency: str | None = Field(default=None, max_length=8, description="ISO code, e.g. INR, USD")
+    details: str | None = Field(
+        default=None, max_length=500, description="Any other free-text requirements"
+    )
 
     @field_validator("role", "location")
     @classmethod

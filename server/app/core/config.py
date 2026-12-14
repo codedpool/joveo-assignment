@@ -36,6 +36,8 @@ class Settings(BaseSettings):
     llm_timeout_s: float = 60.0
     llm_max_retries: int = 2
     llm_hard_cap_usd: float = 1.60
+    # Seeds the spend counter on hosts whose disk is wiped on restart (see README).
+    llm_spend_already_used_usd: float = 0.0
 
     # Jobs data (accepts the older ADZUNA_USERNAME / ADZUNA_API_KEY names too)
     adzuna_app_id: str = Field(
@@ -66,6 +68,11 @@ class Settings(BaseSettings):
     client_origin: str = "http://localhost:3000"
     demo_passcode: str = ""
     rate_limit_per_minute: int = 20
+    max_runs_per_client_per_hour: int = 6
+    max_concurrent_runs: int = 3
+    max_body_bytes: int = 16_000
+    # How many reverse proxies sit in front (Render = 1). 0 trusts only the socket address.
+    trusted_proxy_hops: int = 0
 
     # Storage
     cache_dir: Path = SERVER_DIR / ".cache"

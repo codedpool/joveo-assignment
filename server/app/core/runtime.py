@@ -34,7 +34,9 @@ class Runtime:
 
 def build_runtime(settings: Settings | None = None) -> Runtime:
     s = settings or get_settings()
-    spend = SpendTracker(s.cache_dir / "llm_spend.json", s.llm_hard_cap_usd)
+    spend = SpendTracker(
+        s.cache_dir / "llm_spend.json", s.llm_hard_cap_usd, s.llm_spend_already_used_usd
+    )
     budget = CallBudget(
         s.cache_dir / "adzuna_budget.json",
         hard_cap=s.adzuna_hard_cap,
