@@ -26,7 +26,7 @@ def test_missing_forwarded_header_falls_back_to_the_socket_address():
 
 
 def test_run_gate_limits_then_frees_slots_and_expires_leaked_ones():
-    gate = RunGate(1, ttl_s=0.05)
+    gate = RunGate(1, ttl_s=0.3)
     gate.acquire()
     with pytest.raises(HTTPException):
         gate.acquire()
@@ -34,7 +34,7 @@ def test_run_gate_limits_then_frees_slots_and_expires_leaked_ones():
     gate.acquire()  # freed
     import time
 
-    time.sleep(0.06)
+    time.sleep(0.4)
     gate.acquire()  # the previous slot was never released, but it has expired
 
 

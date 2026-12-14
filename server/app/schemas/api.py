@@ -26,6 +26,8 @@ class ResumeRequest(BaseModel):
     @field_validator("value")
     @classmethod
     def _small_enough(cls, v: Any) -> Any:
+        if v is None:  # LangGraph cannot resume from nothing; say so instead of crashing
+            raise ValueError("an answer is required")
         if len(json.dumps(v, default=str)) > MAX_ANSWER_CHARS:
             raise ValueError("answer is too long")
         return v
