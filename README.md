@@ -29,6 +29,15 @@ flowchart LR
 
 The language model extracts and writes. It never does arithmetic.
 
+## The graph
+
+The diagram above is also drawn by the app itself, from the compiled LangGraph rather than a hand-made picture:
+
+- **The graph page** (`/graph` in the client) shows how the agent is wired: 15 nodes, the two pauses, the two decisions, the tool loop and the parallel analysis fan-out. The node and edge list comes from `GET /api/graph`, which reads it off `graph.get_graph()`, so the page cannot drift from the code.
+- **Live view** (the "Show the graph" toggle on the home page) draws the same graph during a run. Nodes light up as they execute, the active one pulses, a pause shows as "waiting", and each node carries a visit count, so you can see `assess_clarity` run twice after a clarifying answer or `analyze_batch` run once per batch.
+
+Node-by-node detail and the state schema are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## Run it locally
 
 Requirements: Python 3.12, Node 20+, an OpenAI key and an Adzuna app id/key.
