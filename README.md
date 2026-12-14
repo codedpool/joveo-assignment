@@ -110,6 +110,24 @@ Model choice, measured costs and the spend tracker are in [docs/MODELS_AND_COST.
 
 A repeat search costs no job API calls and a repeat analysis costs far fewer model calls. On a host with an ephemeral disk (Render's free tier) the server-side files are lost on restart, which is why the browser keeps its own copy of finished briefs.
 
+## Guardrails and spend protection
+
+The agent is meant for a public URL with a small budget, so it is limited on three sides: who can start a run, how much a run can cost, and what it will talk about.
+
+| Risk | Guard | Where |
+| --- | --- | --- |
+| Strangers using the key | `DEMO_PASSCODE` is required to start or resume a run when set | `api/security.py` |
+| Floods | Per-visitor request limit (`RATE_LIMIT_PER_MINUTE`), per-visitor hourly run allowance (`MAX_RUNS_PER_CLIENT_PER_HOUR`), and a cap on runs executing at once (`MAX_CONCURRENT_RUNS`). Slots expire on their own, so a dropped connection cannot lock the service | `api/security.py`, `api/routes.py` |
+| One proxy hiding every visitor | Behind `TRUSTED_PROXY_HOPS` proxies the visitor is the address the nearest proxy added, not a forgeable header | `client_key` |
+| Big prompts | Length limits on every free-text field, a 16 KB body limit and a limit on the size of an answer to a pause | `schemas/`, `main.py` |
+| Model spend | Estimated cost is tracked per call and every model call stops at `LLM_HARD_CAP_USD`. The counter can be seeded with `LLM_SPEND_ALREADY_USED_USD` because a restart wipes a free host's disk | `services/spend.py` |
+| Job API spend | Real calls are capped for life (25) and per run (4). Cached responses never count | `services/jobs/budget.py` |
+| Repeat cost | Each posting's extraction is cached, so repeating a search costs far fewer model calls | `services/extraction_cache.py` |
+| Off-topic use | The first step decides whether the text is a job in a place. General questions, requests for writing or code, and instructions aimed at the assistant stop the run with an `out_of_scope` message before anything is searched | `graph/nodes/assess_clarity.py` |
+| Prompt injection | Every prompt treats the request, the user's answers and the postings as data, and the outputs are fixed schemas, not free text | `prompts/common.py` |
+
+None of this replaces a limit at the provider. Set a monthly spend limit on the OpenAI project itself: it is the one cap a server restart cannot reset.
+
 ## Sample runs
 
 | Run | Request | Pauses | Folder |
