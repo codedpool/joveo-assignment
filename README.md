@@ -2,6 +2,8 @@
 
 A human-in-the-loop agent that turns a hiring request ("Data Analyst, Bangalore") into an evidence-backed talent market brief: how many postings exist, what they pay, which skills they ask for and how hard the role is to fill. Every number in the brief is computed in code from real job postings and tagged with how much evidence stands behind it.
 
+**Live demo:** https://joveo-assignment-sage.vercel.app (the API runs on a free Render instance that sleeps when idle, so the first visit takes about a minute to wake it; the page explains this while it waits. A passcode is required, to protect the API budget, and is given with the submission.)
+
 Built with **LangGraph + LangChain** (Python, FastAPI) and a **Next.js** client. Job data comes from the Adzuna API; the language model is OpenAI (`gpt-6` family).
 
 ```mermaid
