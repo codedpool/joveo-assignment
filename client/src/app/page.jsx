@@ -48,6 +48,17 @@ export default function Home() {
   const [userId] = useStored("scout-user-id", "localStorage", null);
   const [passcode, setPasscode] = useStored("scout-passcode", "sessionStorage", "");
   const { setBudget } = server;
+
+  // A link like /?code=... fills the passcode in for the person who was given it, then removes
+  // it from the address bar so it is not left in the history or a screenshot.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const code = url.searchParams.get("code");
+    if (!code) return;
+    setPasscode(code);
+    url.searchParams.delete("code");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }, [setPasscode]);
   const { state, start, answer, reset, open, recover } = useRun({ userId, passcode, onFinished: setBudget });
 
   const idle = state.phase === "idle";
