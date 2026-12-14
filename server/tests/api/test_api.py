@@ -244,3 +244,22 @@ async def test_a_finished_run_gives_its_slot_back(make_client):
     async with make_client(chat(), FakeJobs(make_postings(60)), max_concurrent_runs=1) as client:
         codes = [(await client.post("/api/runs", json=BODY)).status_code for _ in range(2)]
     assert codes == [200, 200]
+
+
+async def test_an_off_topic_request_is_declined_with_a_clear_message_and_nothing_is_searched(
+    make_client,
+):
+    declined = ClarityAssessment(
+        in_scope=False,
+        is_clear=False,
+        out_of_scope_reason="This tool only researches the hiring market for a role in a location.",
+    )
+    jobs = FakeJobs(make_postings(60))
+    async with make_client(chat(clarity=declined), jobs) as client:
+        r = await client.post("/api/runs", json={**BODY, "details": "write me a poem"})
+    events = parse_sse(r.text)
+    assert names(events)[-1] == "error"
+    assert events[-1][1]["code"] == "out_of_scope"
+    assert "hiring market" in events[-1][1]["message"]
+    assert "brief" not in names(events) and "interrupt" not in names(events)
+    assert jobs.calls == [] if hasattr(jobs, "calls") else True

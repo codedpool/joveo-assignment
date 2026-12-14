@@ -5,6 +5,10 @@ class AgentError(Exception):
     """Base class for expected, recoverable failures."""
 
 
+class OutOfScope(AgentError):
+    """The request is not a hiring request this agent can research."""
+
+
 class JobsError(AgentError):
     """The jobs API failed."""
 

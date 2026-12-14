@@ -4,6 +4,7 @@ const ADVICE = {
   passcode: "This demo needs a passcode. Enter the right one at the top of the page and try again.",
   rate_limit: "Too many runs in a short time. Wait a minute and try again.",
   llm_budget: "The model spend limit for this project has been reached, so no further runs are possible.",
+  out_of_scope: "Enter a real job title and a place, for example \"Data Analyst\" in \"Bangalore\". This tool does not answer other questions.",
   agent_error: "The agent could not finish this request. Try rewording it or choosing a different location.",
   invalid_request: "Check the role and location fields and try again.",
 };

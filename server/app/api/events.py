@@ -7,7 +7,7 @@ import logging
 from collections.abc import AsyncIterator
 from typing import Any
 
-from app.core.errors import AgentError, LLMBudgetExceeded
+from app.core.errors import AgentError, LLMBudgetExceeded, OutOfScope
 from app.core.runtime import Runtime
 
 log = logging.getLogger(__name__)
@@ -84,6 +84,8 @@ async def stream_run(
         yield _evt("done", {"thread_id": thread_id, "budget": budget_snapshot(runtime)})
     except LLMBudgetExceeded as e:
         yield _evt("error", {"code": "llm_budget", "message": str(e)})
+    except OutOfScope as e:
+        yield _evt("error", {"code": "out_of_scope", "message": str(e)})
     except AgentError as e:
         yield _evt("error", {"code": "agent_error", "message": str(e)})
     except Exception:  # noqa: BLE001  (never leak internals; log them)

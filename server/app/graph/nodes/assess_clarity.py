@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from app.core.errors import OutOfScope
 from app.graph.deps import Deps
 from app.graph.state import AgentState
 from app.prompts.clarity import build_messages
@@ -31,6 +32,12 @@ def make_assess_clarity(deps: Deps):
         else:
             if notes:
                 update["warnings"] = notes
+
+        if not clarity.in_scope:
+            raise OutOfScope(
+                clarity.out_of_scope_reason
+                or "This tool only researches the hiring market for a role in a location."
+            )
 
         resolved = {}
         if clarity.resolved_role:

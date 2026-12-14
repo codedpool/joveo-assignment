@@ -6,7 +6,10 @@ import json
 
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 
-SYSTEM = """You write the narrative of a talent-market brief that a customer success manager \
+from app.prompts.common import UNTRUSTED_DATA
+
+SYSTEM = (
+    """You write the narrative of a talent-market brief that a customer success manager \
 will hand to a hiring client. You receive FACTS measured from real job postings.
 
 Hard rules:
@@ -28,6 +31,8 @@ seniority the user asked for; if they gave none, use the plain title without a s
 first.
 - outlook_reason: ONE plain sentence explaining the given hiring_outlook label by naming its two \
 or three most decisive signals. Do not change the label or mention scores or thresholds."""
+    + UNTRUSTED_DATA
+)
 
 
 def build_messages(facts: dict, hint: str = "") -> list[BaseMessage]:

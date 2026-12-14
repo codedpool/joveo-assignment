@@ -37,7 +37,7 @@ flowchart TD
 | --- | --- | --- |
 | `load_preferences` | Reads remembered preferences (currency, remote) for this user from the Store | none |
 | `intake` | Normalises the request and applies remembered preferences | none |
-| `assess_clarity` | Structured verdict: clear or not, ambiguities, up to three questions, default assumption | fast |
+| `assess_clarity` | Structured verdict: in scope or not, clear or not, ambiguities, up to three questions, default assumption. An out-of-scope request (a general question, a request for writing or code, instructions aimed at the assistant) stops the run with an `out_of_scope` error before anything is searched | fast |
 | `clarify` | `interrupt()` with the questions; on resume stores the answers | none |
 | `plan_search` | Structured `SearchPlan` (title variants, country, location, window, target size) | strong |
 | `approve_plan` | `interrupt()` with the plan; resume carries approve, edit or reject plus feedback | none |

@@ -6,9 +6,11 @@ import math
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
+from app.prompts.common import UNTRUSTED_DATA
 from app.schemas.plan import SearchPlan
 
-SYSTEM = """You gather real job postings for a talent-market brief by calling the search_jobs \
+SYSTEM = (
+    """You gather real job postings for a talent-market brief by calling the search_jobs \
 tool. You never invent postings; you only report what the tool returns.
 
 How to work:
@@ -23,6 +25,8 @@ variant from the plan (pages=1) to add coverage. Do not repeat a query you alrea
 - If the tool says STOP, or reports an error you cannot fix, do not call it again.
 - When you have enough postings, or have nothing useful left to try, reply with one short \
 sentence and NO tool call. The postings themselves are saved automatically."""
+    + UNTRUSTED_DATA
+)
 
 
 def seed_messages(plan: SearchPlan) -> list:

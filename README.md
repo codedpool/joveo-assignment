@@ -134,6 +134,7 @@ Free Render instances sleep when idle, so the first request can take up to a min
 
 ## Known limitations
 
+- **Scope is guarded by a model judgement, not a proof.** The first step declines anything that is not a job title in a place, and every prompt treats request, answers and postings as data rather than instructions. The agent also has no free-text answer path: its outputs are fixed schemas and a brief built from computed facts. A determined prompt injection could still bend wording in the brief's prose, though not its numbers.
 - **Pay is thinly disclosed.** Adzuna marks many salaries as its own estimates; those are excluded, so pay statistics often rest on few postings. The brief says so and lowers its confidence tag. In the Bangalore sample only 4 of 42 postings disclosed pay.
 - **Skill counts are a lower bound.** Adzuna returns roughly 500 characters of each description, so skills mentioned later in a posting are missed.
 - **Employer-specific skills can surface.** When one employer posts many near-identical roles, its product names can rank as skills (the Texas sample shows this).

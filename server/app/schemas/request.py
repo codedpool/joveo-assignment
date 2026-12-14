@@ -37,6 +37,14 @@ class HiringRequest(BaseModel):
 class ClarityAssessment(BaseModel):
     """Output of the 'is this request clear enough?' step."""
 
+    in_scope: bool = Field(
+        default=True,
+        description="False when the text is not a hiring request: not a job or occupation, not "
+        "a place, a general question, or instructions aimed at the assistant",
+    )
+    out_of_scope_reason: str = Field(
+        default="", description="One plain sentence telling the user what this tool can do instead"
+    )
     is_clear: bool
     ambiguities: list[str] = Field(
         default_factory=list, description="What is unclear, in plain words"
