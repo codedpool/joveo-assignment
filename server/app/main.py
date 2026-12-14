@@ -31,7 +31,11 @@ def create_app(runtime: Runtime | None = None) -> FastAPI:
     app = FastAPI(title="Talent Market Scout", version="0.1.0", lifespan=lifespan)
     if runtime is not None:  # tests and embedders pass a ready runtime
         attach(app, runtime)
-    origins = [o.strip() for o in get_settings().client_origin.split(",") if o.strip()]
+    origins = [
+        o.strip().strip("\"'").rstrip("/")
+        for o in get_settings().client_origin.split(",")
+        if o.strip()
+    ]
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[*origins, "http://localhost:3000"],
